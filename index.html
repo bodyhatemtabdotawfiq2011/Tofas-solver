@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOFAS Proxy Helper</title>
+  <title>TOFAS Proxy Helper - العربية</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -144,7 +144,7 @@
       <iframe id="proxy-iframe" src="about:blank"></iframe>
     </div>
     <div id="proxy-status" class="fallback-box">
-      جاهز لتحميل الرابط. إذا منع الموقع التضمين المباشر داخل الإطار بسبب حماية الموقع، نحتاج ربط نقطة بروكسي وسيطة (مثل AllOrigins أو خادم بروكسي خاص) لجلب المحتوى وحقن الزر بداخله.
+      جاهز لتحميل الرابط وضبط اللغة العربية تلقائياً. لو ظهرت شاشة الدخول، سجّل دخولك ثم اختر الاختبار واضغط على الزر الأزرق.
     </div>
   </div>
 
@@ -195,6 +195,38 @@
       toast.querySelector('.toast-close').onclick = () => toast.remove();
     }
 
+    function forceArabicInsideFrame() {
+      const frame = document.getElementById('proxy-iframe');
+      try {
+        const doc = frame.contentDocument;
+        if (!doc) return false;
+        doc.documentElement.lang = 'ar';
+        doc.documentElement.dir = 'rtl';
+
+        // لو في قوائم اختيار لغة (select)
+        doc.querySelectorAll('select').forEach((sel) => {
+          Array.from(sel.options).forEach((opt) => {
+            const txt = normalizeText(opt.textContent + ' ' + opt.value);
+            if (txt.includes('arabic') || txt.includes('عربي') || txt === 'ar' || txt.includes('ar-')) {
+              sel.value = opt.value;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          });
+        });
+
+        // لو في زر أو رابط لتغيير اللغة للعربية
+        const clickableLang = Array.from(doc.querySelectorAll('a, button, span, div, li')).find((el) => {
+          const t = normalizeText(el.innerText);
+          return t === 'arabic' || t === 'العربية' || t === 'عربي' || t === 'ar';
+        });
+        if (clickableLang) {
+          clickableLang.click();
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
     function readFrameText() {
       const frame = document.getElementById('proxy-iframe');
       try {
@@ -242,12 +274,16 @@
     }
 
     async function loadViaProxy() {
-      const rawUrl = document.getElementById('target-url').value.trim();
+      let rawUrl = document.getElementById('target-url').value.trim();
       const statusEl = document.getElementById('proxy-status');
       const frame = document.getElementById('proxy-iframe');
       if (!rawUrl) return;
 
-      statusEl.textContent = 'جاري محاولة جلب الصفحة عبر البروكسي...';
+      if (!rawUrl.includes('lang=')) {
+        rawUrl += (rawUrl.includes('?') ? '&' : '?') + 'lang=ar';
+      }
+
+      statusEl.textContent = 'جاري تحميل الصفحة باللغة العربية عبر البروكسي...';
       try {
         const apiUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(rawUrl);
         const res = await fetch(apiUrl);
@@ -256,16 +292,23 @@
         const baseTag = `<base href="${rawUrl}">`;
         html = html.includes('<head>') ? html.replace('<head>', '<head>' + baseTag) : baseTag + html;
         frame.srcdoc = html;
-        statusEl.textContent = 'تم تحميل الصفحة داخل البروكسي. اضغط على الزر الأزرق لمطابقة السؤال.';
+        frame.onload = () => {
+          setTimeout(forceArabicInsideFrame, 400);
+        };
+        statusEl.textContent = 'تم تحميل الصفحة. تم ضبط الاتجاه للعربية ومحاولة اختيار لغة العربية تلقائياً.';
       } catch (err) {
         frame.src = rawUrl;
-        statusEl.textContent = 'تعذر الجلب المباشر عبر البروكسي العام (قد يمنع الموقع الوصول الخارجي أو يتطلب تسجيل دخول). تم وضع الرابط في الإطار كمحاولة مباشرة.';
+        frame.onload = () => {
+          setTimeout(forceArabicInsideFrame, 400);
+        };
+        statusEl.textContent = 'تعذر الجلب المباشر عبر البروكسي العام؛ تم فتح الرابط مباشرة.';
       }
     }
 
     document.getElementById('load-proxy-btn').onclick = loadViaProxy;
 
     document.getElementById('tofas-blue-btn').onclick = () => {
+      forceArabicInsideFrame();
       const text = readFrameText();
       const match = findMatch(text);
       if (match) {
@@ -279,7 +322,7 @@
       } else {
         showToast(
           'لم يتم العثور على مطابقة أو الإطار محمي',
-          'إذا لم يظهر نص الاختبار داخل الإطار بسبب حماية الموقع أو تسجيل الدخول، فعندها نحتاج بروكسي يمرر الجلسة أو نستخدم نفس طريقة الفحص على النص.'
+          'تأكد من فتح صفحة الأسئلة نفسها ثم اضغط على الزر الأزرق، أو أضف كلمات السؤال للقاعدة في ملف index.html.'
         );
       }
     };
