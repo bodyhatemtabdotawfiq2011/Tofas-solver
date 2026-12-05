@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOFAS JS Level 1 Helper</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      padding-bottom: 110px;
+      background: #0b1120;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .card {
+      max-width: 520px;
+      margin: 0 auto;
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: #60a5fa;
+    }
+    p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: #3b82f6;
+    }
+    .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    #tofas-blue-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 16px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 999999;
+      box-shadow: 0 8px 22px rgba(37,99,235,0.45);
+      cursor: pointer;
+    }
+    #tofas-helper-toast {
+      position: fixed;
+      bottom: 84px;
+      right: 16px;
+      left: 16px;
+      max-width: 440px;
+      margin-right: auto;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #3b82f6;
+      border-radius: 14px;
+      padding: 14px;
+      z-index: 999999;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .toast-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .toast-title {
+      color: #60a5fa;
+      font-weight: 700;
+    }
+    .toast-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>مساعد أسئلة TOFAS JS</h1>
+    <p>اكتب أو الصق جزءاً من السؤال أو الكود أو رقم السؤال هنا، ثم اضغط على الزر الأزرق في أسفل اليمين لإظهار الإجابة.</p>
+    <textarea id="question-input" placeholder="مثال: breadPrice 120 90 أو place جبل بحر..."></textarea>
+    <div class="hint">القاعدة الحالية تضم 20 سؤالاً قابلة للتحديث المستمر.</div>
+  </div>
+
+  <button id="tofas-blue-btn" type="button">إجابة السؤال</button>
+
+  <script>
+    const QUESTIONS_DB = [
+      {
+        id: 1,
+        keys: ['breadprice', '120', '90'],
+        answer: 'الاختيار (1)',
+        explain: 'يتم تعريف المتغير ثم تحديث قيمته قبل الطباعة حسب المطلوب.'
+      },
+      {
+        id: 2,
+        keys: ['جبل', 'بحر', 'place'],
+        answer: 'الاختيار (3)',
+        explain: 'يُطبع "جبل" أولاً ثم يُحدّث المتغير place إلى "بحر" ثم يُطبع ثانياً.'
+      },
+      { id: 3, keys: ['console.log', 'typeof'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 4, keys: ['let', 'const', 'var'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 5, keys: ['alert', 'prompt'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 6, keys: ['function', 'return'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 7, keys: ['if', 'else'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 8, keys: ['for', 'while'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 9, keys: ['array', 'push', 'pop'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 10, keys: ['length', 'slice'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 11, keys: ['true', 'false', 'boolean'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 12, keys: ['nan', 'null', 'undefined'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 13, keys: ['===', '!=='], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 14, keys: ['&&', '||'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 15, keys: ['++', '--'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 16, keys: ['math.floor', 'math.round'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 17, keys: ['parseint', 'number'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 18, keys: ['split', 'join'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 19, keys: ['switch', 'case', 'break'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
+      { id: 20, keys: ['object', 'key', 'value'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' }
+    ];
+
+    function normalizeText(str) {
+      return (str || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function findMatchingQuestion(queryText) {
+      const text = normalizeText(queryText);
+      if (!text) return null;
+
+      let bestMatch = null;
+      let bestScore = 0;
+
+      for (const q of QUESTIONS_DB) {
+        let score = 0;
+        for (const k of q.keys) {
+          if (text.includes(normalizeText(k))) {
+            score++;
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = q;
+        }
+      }
+
+      return bestScore > 0 ? bestMatch : null;
+    }
+
+    function showToast(title, body) {
+      const old = document.getElementById('tofas-helper-toast');
+      if (old) old.remove();
+
+      const toast = document.createElement('div');
+      toast.id = 'tofas-helper-toast';
+      toast.innerHTML = `
+        <div class="toast-head">
+          <span class="toast-title">${title}</span>
+          <button class="toast-close" type="button">✕</button>
+        </div>
+        <div>${body}</div>
+      `;
+      document.body.appendChild(toast);
+      toast.querySelector('.toast-close').onclick = () => toast.remove();
+    }
+
+    document.getElementById('tofas-blue-btn').onclick = () => {
+      const val = document.getElementById('question-input').value;
+      const match = findMatchingQuestion(val);
+
+      if (!val.trim()) {
+        showToast('اكتب نص السؤال الأول', 'اكتب أو الصق كلمات من السؤال أو الكود في الخانة ثم اضغط على الزر الأزرق.');
+        return;
+      }
+
+      if (match) {
+        showToast(`سؤال #${match.id} — ${match.answer}`, match.explain);
+      } else {
+        showToast('لم يتم العثور على مطابقة', 'تأكد من كتابة كلمات مميزة من السؤال أو أضف السؤال إلى القاعدة.');
+      }
+    };
+  </script>
+</body>
+</html>
