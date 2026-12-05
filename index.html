@@ -3,40 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOFAS JS Level 1 Helper</title>
+  <title>TOFAS JS Level 1 Solver</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
-      padding-bottom: 110px;
+      padding: 18px;
+      padding-bottom: 115px;
       background: #0b1120;
       color: #f8fafc;
       font-family: system-ui, -apple-system, sans-serif;
     }
-    .card {
+    .box {
       max-width: 520px;
       margin: 0 auto;
       background: #111827;
       border: 1px solid #1e293b;
       border-radius: 16px;
-      padding: 18px;
+      padding: 16px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.35);
     }
     h1 {
-      margin: 0 0 8px;
-      font-size: 20px;
+      margin: 0 0 6px;
+      font-size: 19px;
       color: #60a5fa;
     }
     p {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-size: 13px;
       color: #94a3b8;
-      line-height: 1.6;
+      line-height: 1.5;
     }
     textarea {
       width: 100%;
-      min-height: 110px;
+      min-height: 105px;
       background: #0f172a;
       color: #f8fafc;
       border: 1px solid #334155;
@@ -49,10 +49,27 @@
     textarea:focus {
       border-color: #3b82f6;
     }
-    .hint {
-      margin-top: 8px;
-      font-size: 12px;
-      color: #64748b;
+    .choices-box {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .choice-btn {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .choice-btn.selected {
+      background: #1d4ed8;
+      border-color: #93c5fd;
+      color: #ffffff;
     }
     #tofas-blue-btn {
       position: fixed;
@@ -106,11 +123,17 @@
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>مساعد أسئلة TOFAS JS</h1>
-    <p>اكتب أو الصق جزءاً من السؤال أو الكود أو رقم السؤال هنا، ثم اضغط على الزر الأزرق في أسفل اليمين لإظهار الإجابة.</p>
-    <textarea id="question-input" placeholder="مثال: breadPrice 120 90 أو place جبل بحر..."></textarea>
-    <div class="hint">القاعدة الحالية تضم 20 سؤالاً قابلة للتحديث المستمر.</div>
+  <div class="box">
+    <h1>TOFAS JS Solver</h1>
+    <p>الصق أو اكتب نص السؤال أو الكود ثم اضغط على الزر الأزرق ليطابق السؤال ويحدد الاختيار الصحيح تلقائياً.</p>
+    <textarea id="question-input" placeholder="مثال: let num = 5; let ans = 0; num = ans; console.log(num); ans = num + 10;"></textarea>
+
+    <div class="choices-box" id="choices-grid">
+      <button class="choice-btn" type="button" data-choice="1">الاختيار 1</button>
+      <button class="choice-btn" type="button" data-choice="2">الاختيار 2</button>
+      <button class="choice-btn" type="button" data-choice="3">الاختيار 3</button>
+      <button class="choice-btn" type="button" data-choice="4">الاختيار 4</button>
+    </div>
   </div>
 
   <button id="tofas-blue-btn" type="button">إجابة السؤال</button>
@@ -120,33 +143,143 @@
       {
         id: 1,
         keys: ['breadprice', '120', '90'],
-        answer: 'الاختيار (1)',
+        choiceNum: 1,
+        answer: 'الاختيار 1',
         explain: 'يتم تعريف المتغير ثم تحديث قيمته قبل الطباعة حسب المطلوب.'
       },
       {
         id: 2,
         keys: ['جبل', 'بحر', 'place'],
-        answer: 'الاختيار (3)',
-        explain: 'يُطبع "جبل" أولاً ثم يُحدّث المتغير place إلى "بحر" ثم يُطبع ثانياً.'
+        choiceNum: 3,
+        answer: 'الاختيار 3',
+        explain: 'يُطبع "جبل" أولاً ثم يُحدّث place إلى "بحر" ثم يُطبع ثانياً.'
       },
-      { id: 3, keys: ['console.log', 'typeof'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 4, keys: ['let', 'const', 'var'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 5, keys: ['alert', 'prompt'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 6, keys: ['function', 'return'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 7, keys: ['if', 'else'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 8, keys: ['for', 'while'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 9, keys: ['array', 'push', 'pop'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 10, keys: ['length', 'slice'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 11, keys: ['true', 'false', 'boolean'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 12, keys: ['nan', 'null', 'undefined'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 13, keys: ['===', '!=='], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 14, keys: ['&&', '||'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 15, keys: ['++', '--'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 16, keys: ['math.floor', 'math.round'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 17, keys: ['parseint', 'number'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 18, keys: ['split', 'join'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 19, keys: ['switch', 'case', 'break'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' },
-      { id: 20, keys: ['object', 'key', 'value'], answer: 'راجع نص السؤال في القاعدة', explain: 'ضمن الـ 20 سؤالاً المسجلة.' }
+      {
+        id: 3,
+        keys: ['2 + 2', '2 * 2', '4'],
+        choiceNum: 1,
+        answer: 'الاختيار 1 (ناتج 4 ثم 4)',
+        explain: '2 + 2 يساوي 4 و 2 * 2 يساوي 4، فيخرج 4 ثم 4.'
+      },
+      {
+        id: 4,
+        keys: ['let num = 5', 'let ans = 0', 'num = ans', 'ans = num + 10'],
+        choiceNum: 2,
+        answer: 'الاختيار 2 (0 ثم 10)',
+        explain: 'num أخذت قيمة ans وهي 0 فطُبع 0، ثم ans أخذت 0 + 10 فطُبع 10.'
+      },
+      {
+        id: 5,
+        keys: ['console.log', 'typeof'],
+        choiceNum: 1,
+        answer: 'الاختيار 1 (نوع القيمة عبر typeof)',
+        explain: 'console.log تطبع الناتج و typeof ترجع نوع البيانات.'
+      },
+      {
+        id: 6,
+        keys: ['const', 'قيمة ثابتة', 'تغيير قيمة'],
+        choiceNum: 2,
+        answer: 'الاختيار 2 (const ثابتة و let متغيرة)',
+        explain: 'const لا يُعاد إسناد قيمة جديدة له، و let يُحدّث داخل نطاقه.'
+      },
+      {
+        id: 7,
+        keys: ['alert', 'prompt'],
+        choiceNum: 1,
+        answer: 'الاختيار 1 (prompt إدخال و alert تنبيه)',
+        explain: 'prompt يأخذ إدخالاً من المستخدم و alert يعرض رسالة.'
+      },
+      {
+        id: 8,
+        keys: ['function', 'return'],
+        choiceNum: 2,
+        answer: 'الاختيار 2 (return تُرجع القيمة وتُنهي الدالة)',
+        explain: 'return ترجع ناتج الدالة وتوقف تنفيذ ما بعدها داخل الدالة.'
+      },
+      {
+        id: 9,
+        keys: ['if', 'else'],
+        choiceNum: 1,
+        answer: 'الاختيار 1 (if للشرط المتحقق و else لغيره)',
+        explain: 'ينفذ بلوك if عند تحقق الشرط و else في الحالة الأخرى.'
+      },
+      {
+        id: 10,
+        keys: ['for', 'while'],
+        choiceNum: 2,
+        answer: 'الاختيار 2 (حلقات التكرار)',
+        explain: 'تُستخدم لتكرار تنفيذ الأوامر.'
+      },
+      {
+        id: 11,
+        keys: ['push', 'pop'],
+        choiceNum: 1,
+        answer: 'الاختيار 1 (push إضافة للنهاية و pop حذف الأخير)',
+        explain: 'push تضيف عنصراً في آخر المصفوفة و pop تحذف آخر عنصر.'
+      },
+      {
+        id: 12,
+        keys: ['length', 'slice'],
+        choiceNum: 2,
+        answer: 'الاختيار 2 (length للطول و slice لاقتطاع جزء)',
+        explain: 'length تعطي الطول و slice تستخرج جزءاً.'
+      },
+      {
+        id: 13,
+        keys: ['true', 'false', 'boolean'],
+        choiceNum: 1,
+        answer: 'الاختيار 1 (قيمة منطقية true أو false)',
+        explain: 'Boolean يحتمل قيمتين فقط هما true أو false.'
+      },
+      {
+        id: 14,
+        keys: ['nan', 'null', 'undefined'],
+        choiceNum: 3,
+        answer: 'الاختيار 3 (undefined / null / NaN)',
+        explain: 'كل قيمة لها دلالة مختلفة في الجافاسكريبت.'
+      },
+      {
+        id: 15,
+        keys: ['===', '!=='],
+        choiceNum: 2,
+        answer: 'الاختيار 2 (مقارنة صارمة للقيمة والنوع)',
+        explain: 'تتحقق من تساوي القيمة ونوع البيانات معاً.'
+      },
+      {
+        id: 16,
+        keys: ['&&', '||'],
+        choiceNum: 1,
+        answer: 'الاختيار 1 (&& و و || أو)',
+        explain: 'معاملات الربط المنطقي.'
+      },
+      {
+        id: 17,
+        keys: ['++', '--'],
+        choiceNum: 2,
+        answer: 'الاختيار 2 (زيادة أو إنقاص بمقدار 1)',
+        explain: 'تعدل القيمة بمقدار واحد.'
+      },
+      {
+        id: 18,
+        keys: ['math.floor', 'math.round'],
+        choiceNum: 1,
+        answer: 'الاختيار 1 (Math.floor للأسفل و Math.round للأقرب)',
+        explain: 'Math.floor تقرب للأسفل و Math.round تقرب للأقرب.'
+      },
+      {
+        id: 19,
+        keys: ['parseint', 'number'],
+        choiceNum: 2,
+        answer: 'الاختيار 2 (تحويل النص إلى رقم)',
+        explain: 'تحويل القيمة النصية إلى رقم صحيح أو عددي.'
+      },
+      {
+        id: 20,
+        keys: ['split', 'join'],
+        choiceNum: 1,
+        answer: 'الاختيار 1 (split للتقسيم و join للدمج)',
+        explain: 'split تحول النص إلى مصفوفة و join تدمج المصفوفة في نص.'
+      }
     ];
 
     function normalizeText(str) {
@@ -176,6 +309,18 @@
       return bestScore > 0 ? bestMatch : null;
     }
 
+    function selectChoiceButton(choiceNum) {
+      const buttons = document.querySelectorAll('.choice-btn');
+      buttons.forEach((b) => b.classList.remove('selected'));
+      const target = document.querySelector(`.choice-btn[data-choice="${choiceNum}"]`);
+      if (target) {
+        target.classList.add('selected');
+        target.click();
+        return true;
+      }
+      return false;
+    }
+
     function showToast(title, body) {
       const old = document.getElementById('tofas-helper-toast');
       if (old) old.remove();
@@ -193,19 +338,26 @@
       toast.querySelector('.toast-close').onclick = () => toast.remove();
     }
 
+    document.querySelectorAll('.choice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.choice-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+    });
+
     document.getElementById('tofas-blue-btn').onclick = () => {
       const val = document.getElementById('question-input').value;
-      const match = findMatchingQuestion(val);
-
       if (!val.trim()) {
-        showToast('اكتب نص السؤال الأول', 'اكتب أو الصق كلمات من السؤال أو الكود في الخانة ثم اضغط على الزر الأزرق.');
+        showToast('اكتب أو الصق السؤال الأول', 'ضع نص السؤال أو الكود في الخانة ثم اضغط على الزر الأزرق.');
         return;
       }
 
+      const match = findMatchingQuestion(val);
       if (match) {
+        selectChoiceButton(match.choiceNum);
         showToast(`سؤال #${match.id} — ${match.answer}`, match.explain);
       } else {
-        showToast('لم يتم العثور على مطابقة', 'تأكد من كتابة كلمات مميزة من السؤال أو أضف السؤال إلى القاعدة.');
+        showToast('لم يتم العثور على مطابقة', 'أضف كلمات السؤال إلى قاعدة الـ 20 سؤال في ملف index.html على GitHub.');
       }
     };
   </script>
