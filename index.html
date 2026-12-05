@@ -3,56 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOFAS JS Level 1 Helper</title>
+  <title>TOFAS Proxy Helper</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 18px;
-      padding-bottom: 115px;
+      padding-bottom: 110px;
       background: #0b1120;
       color: #f8fafc;
       font-family: system-ui, -apple-system, sans-serif;
     }
-    .card {
-      max-width: 520px;
-      margin: 0 auto;
+    .topbar {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
       background: #111827;
-      border: 1px solid #1e293b;
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      border-bottom: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 9999;
     }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 20px;
-      color: #60a5fa;
-    }
-    p {
-      margin: 0 0 14px;
-      font-size: 13px;
-      color: #94a3b8;
-      line-height: 1.6;
-    }
-    textarea {
-      width: 100%;
-      min-height: 120px;
+    .url-input {
+      flex: 1;
       background: #0f172a;
       color: #f8fafc;
       border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 14px;
-      resize: vertical;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
       outline: none;
     }
-    textarea:focus {
+    .url-input:focus {
       border-color: #3b82f6;
     }
-    .meta {
+    .load-btn {
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .viewport-wrap {
+      max-width: 900px;
+      margin: 12px auto;
+      padding: 0 12px;
+    }
+    .proxy-frame {
+      width: 100%;
+      min-height: 72vh;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    iframe {
+      width: 100%;
+      min-height: 72vh;
+      border: 0;
+      display: block;
+      background: #0f172a;
+    }
+    .fallback-box {
+      padding: 14px;
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
       margin-top: 10px;
-      font-size: 12px;
-      color: #64748b;
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.6;
     }
     #tofas-blue-btn {
       position: fixed;
@@ -65,7 +87,7 @@
       padding: 13px 20px;
       font-size: 14px;
       font-weight: 700;
-      z-index: 999999;
+      z-index: 2147483647;
       box-shadow: 0 8px 22px rgba(37,99,235,0.45);
       cursor: pointer;
     }
@@ -81,7 +103,7 @@
       border: 1px solid #3b82f6;
       border-radius: 14px;
       padding: 14px;
-      z-index: 999999;
+      z-index: 2147483647;
       box-shadow: 0 12px 28px rgba(0,0,0,0.5);
       font-size: 13px;
       line-height: 1.6;
@@ -106,164 +128,54 @@
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>مساعد أسئلة TOFAS JS</h1>
-    <p>اكتب أو الصق الكود أو كلمات السؤال هنا، ثم اضغط على الزر الأزرق في أسفل اليمين لإظهار الإجابة.</p>
-    <textarea id="question-input" placeholder="مثال: let num = 5; let ans = 0; num = ans; console.log(num); ans = num + 10;"></textarea>
-    <div class="meta">القاعدة الحالية تضم 20 سؤالاً جاهزة ويمكن تعديلها مباشرة في ملف index.html على GitHub.</div>
+  <div class="topbar">
+    <input
+      id="target-url"
+      class="url-input"
+      type="url"
+      value="https://learning.programming-sc.com"
+      placeholder="ضع رابط صفحة اختبار TOFAS هنا..."
+    />
+    <button id="load-proxy-btn" class="load-btn" type="button">فتح</button>
+  </div>
+
+  <div class="viewport-wrap">
+    <div class="proxy-frame">
+      <iframe id="proxy-iframe" src="about:blank"></iframe>
+    </div>
+    <div id="proxy-status" class="fallback-box">
+      جاهز لتحميل الرابط. إذا منع الموقع التضمين المباشر داخل الإطار بسبب حماية الموقع، نحتاج ربط نقطة بروكسي وسيطة (مثل AllOrigins أو خادم بروكسي خاص) لجلب المحتوى وحقن الزر بداخله.
+    </div>
   </div>
 
   <button id="tofas-blue-btn" type="button">إجابة السؤال</button>
 
   <script>
     const QUESTIONS_DB = [
-      {
-        id: 1,
-        keys: ['breadprice', '120', '90'],
-        answer: 'الاختيار (1)',
-        explain: 'يتم تعريف المتغير ثم تحديث قيمته قبل الطباعة حسب المطلوب.'
-      },
-      {
-        id: 2,
-        keys: ['جبل', 'بحر', 'place'],
-        answer: 'الاختيار (3)',
-        explain: 'يُطبع "جبل" أولاً ثم يُحدّث المتغير place إلى "بحر" ثم يُطبع ثانياً.'
-      },
-      {
-        id: 3,
-        keys: ['2 + 2', '2 * 2', '4'],
-        answer: 'البرنامج الذي يخرج 4 ثم 4',
-        explain: '2 + 2 يساوي 4 و 2 * 2 يساوي 4، فيخرج 4 ثم 4.'
-      },
-      {
-        id: 4,
-        keys: ['let num = 5', 'let ans = 0', 'num = ans', 'ans = num + 10'],
-        answer: '0 ثم 10',
-        explain: 'num أخذت قيمة ans (وهي 0) فطُبع 0، ثم ans أخذت 0 + 10 فطُبع 10.'
-      },
-      {
-        id: 5,
-        keys: ['console.log', 'typeof'],
-        answer: 'نوع القيمة المعروضة عبر typeof',
-        explain: 'console.log تطبع الناتج و typeof ترجع نوع البيانات.'
-      },
-      {
-        id: 6,
-        keys: ['const', 'قيمة ثابتة', 'تغيير قيمة'],
-        answer: 'const للقيمة الثابتة و let للقيمة القابلة للتغيير',
-        explain: 'const لا يُعاد إسناد قيمة جديدة له، و let يُحدّث داخل نطاقه.'
-      },
-      {
-        id: 7,
-        keys: ['alert', 'prompt'],
-        answer: 'prompt لإدخال قيمة و alert لعرض رسالة',
-        explain: 'prompt يفتح نافذة إدخال للمستخدم و alert يعرض رسالة تنبيه.'
-      },
-      {
-        id: 8,
-        keys: ['function', 'return'],
-        answer: 'return تُرجع القيمة وتُنهي الدالة',
-        explain: 'return ترجع ناتج الدالة وتوقف تنفيذ ما بعدها بداخلها.'
-      },
-      {
-        id: 9,
-        keys: ['if', 'else'],
-        answer: 'تنفيذ if عند تحقق الشرط و else عند عدم تحققه',
-        explain: 'ينفذ بلوك if عند تحقق الشرط و else في الحالة الأخرى.'
-      },
-      {
-        id: 10,
-        keys: ['for', 'while'],
-        answer: 'حلقات التكرار لتنفيذ الأوامر',
-        explain: 'تُستخدم لتكرار تنفيذ نفس الكود أو طالما الشرط متحقق.'
-      },
-      {
-        id: 11,
-        keys: ['push', 'pop'],
-        answer: 'push تضيف عنصراً للنهاية و pop تحذف آخر عنصر',
-        explain: 'push تُلحق عنصراً في آخر المصفوفة و pop تزيل آخر عنصر.'
-      },
-      {
-        id: 12,
-        keys: ['length', 'slice'],
-        answer: 'length تعطي الطول و slice تقتطع جزءاً',
-        explain: 'length ترجع عدد العناصر أو الأحرف و slice تستخرج جزءاً.'
-      },
-      {
-        id: 13,
-        keys: ['true', 'false', 'boolean'],
-        answer: 'قيمة منطقية إما true أو false',
-        explain: 'نوع البيانات المنطقي Boolean يحتمل true أو false فقط.'
-      },
-      {
-        id: 14,
-        keys: ['nan', 'null', 'undefined'],
-        answer: 'undefined / null / NaN',
-        explain: 'undefined قيمة غير محددة، null قيمة فارغة مقصودة، NaN ناتج عملية غير رقمية.'
-      },
-      {
-        id: 15,
-        keys: ['===', '!=='],
-        answer: 'مقارنة صارمة تتحقق من القيمة والنوع معاً',
-        explain: '=== ترجع true فقط إذا تساوت القيمة ونوع البيانات معاً.'
-      },
-      {
-        id: 16,
-        keys: ['&&', '||'],
-        answer: '&& تعني (و) و || تعني (أو)',
-        explain: 'في && يجب تحقق كل الشروط، وفي || يكفي تحقق شرط واحد.'
-      },
-      {
-        id: 17,
-        keys: ['++', '--'],
-        answer: '++ تزيد بمقدار 1 و -- تنقص بمقدار 1',
-        explain: 'تعدل قيمة المتغير الرقمي بمقدار واحد.'
-      },
-      {
-        id: 18,
-        keys: ['math.floor', 'math.round'],
-        answer: 'Math.floor تقرب للأسفل و Math.round تقرب للأقرب',
-        explain: 'Math.floor تقرب للأسفل و Math.round تقرب لأقرب عدد صحيح.'
-      },
-      {
-        id: 19,
-        keys: ['parseint', 'number'],
-        answer: 'تحويل النص الرقمي إلى رقم',
-        explain: 'تحول السلاسل النصية التي تمثل أرقاماً إلى قيمة رقمية.'
-      },
-      {
-        id: 20,
-        keys: ['split', 'join'],
-        answer: 'split تحول النص إلى مصفوفة و join تدمج المصفوفة في نص',
-        explain: 'split تقسم النص إلى عناصر مصفوفة و join تدمجها في نص واحد.'
-      }
+      { id: 1, keys: ['breadprice', '120', '90'], choiceNum: 1, answer: 'الاختيار 1', explain: 'تحديث قيمة المتغير ثم الطباعة حسب المطلوب.' },
+      { id: 2, keys: ['جبل', 'بحر', 'place'], choiceNum: 3, answer: 'الاختيار 3', explain: 'طباعة "جبل" ثم تحديث place إلى "بحر" ثم طباعته.' },
+      { id: 3, keys: ['2 + 2', '2 * 2', '4'], choiceNum: 1, answer: 'الاختيار 1 (4 ثم 4)', explain: '2 + 2 = 4 و 2 * 2 = 4.' },
+      { id: 4, keys: ['let num = 5', 'let ans = 0', 'num = ans', 'ans = num + 10'], choiceNum: 2, answer: 'الاختيار 2 (0 ثم 10)', explain: 'num أخذت 0 فطُبع 0، ثم ans أخذت 0 + 10 فطُبع 10.' },
+      { id: 5, keys: ['console.log', 'typeof'], choiceNum: 1, answer: 'الاختيار 1 (typeof)', explain: 'typeof ترجع نوع البيانات.' },
+      { id: 6, keys: ['const', 'قيمة ثابتة', 'تغيير قيمة'], choiceNum: 2, answer: 'الاختيار 2 (const و let)', explain: 'const ثابتة و let متغيرة.' },
+      { id: 7, keys: ['alert', 'prompt'], choiceNum: 1, answer: 'الاختيار 1 (prompt و alert)', explain: 'prompt إدخال و alert تنبيه.' },
+      { id: 8, keys: ['function', 'return'], choiceNum: 2, answer: 'الاختيار 2 (return)', explain: 'return ترجع قيمة وتنهي الدالة.' },
+      { id: 9, keys: ['if', 'else'], choiceNum: 1, answer: 'الاختيار 1 (if / else)', explain: 'تنفيذ شرطي حسب تحقق الشرط.' },
+      { id: 10, keys: ['for', 'while'], choiceNum: 2, answer: 'الاختيار 2 (حلقات التكرار)', explain: 'تكرار تنفيذ الأوامر.' },
+      { id: 11, keys: ['push', 'pop'], choiceNum: 1, answer: 'الاختيار 1 (push و pop)', explain: 'push إضافة للنهاية و pop حذف الأخير.' },
+      { id: 12, keys: ['length', 'slice'], choiceNum: 2, answer: 'الاختيار 2 (length و slice)', explain: 'length الطول و slice اقتطاع جزء.' },
+      { id: 13, keys: ['true', 'false', 'boolean'], choiceNum: 1, answer: 'الاختيار 1 (true / false)', explain: 'نوع البيانات المنطقي Boolean.' },
+      { id: 14, keys: ['nan', 'null', 'undefined'], choiceNum: 3, answer: 'الاختيار 3', explain: 'فروق القيم الخاصة في JavaScript.' },
+      { id: 15, keys: ['===', '!=='], choiceNum: 2, answer: 'الاختيار 2 (مقارنة صارمة)', explain: 'مقارنة القيمة والنوع معاً.' },
+      { id: 16, keys: ['&&', '||'], choiceNum: 1, answer: 'الاختيار 1 (&& و ||)', explain: 'الربط المنطقي.' },
+      { id: 17, keys: ['++', '--'], choiceNum: 2, answer: 'الاختيار 2 (++ و --)', explain: 'زيادة أو إنقاص بمقدار 1.' },
+      { id: 18, keys: ['math.floor', 'math.round'], choiceNum: 1, answer: 'الاختيار 1 (Math.floor / Math.round)', explain: 'تقريب الأرقام.' },
+      { id: 19, keys: ['parseint', 'number'], choiceNum: 2, answer: 'الاختيار 2 (تحويل إلى رقم)', explain: 'تحويل النص إلى رقم.' },
+      { id: 20, keys: ['split', 'join'], choiceNum: 1, answer: 'الاختيار 1 (split و join)', explain: 'تقسيم النص ودمج المصفوفة.' }
     ];
 
     function normalizeText(str) {
       return (str || '').toLowerCase().replace(/\s+/g, ' ').trim();
-    }
-
-    function findMatchingQuestion(queryText) {
-      const text = normalizeText(queryText);
-      if (!text) return null;
-
-      let bestMatch = null;
-      let bestScore = 0;
-
-      for (const q of QUESTIONS_DB) {
-        let score = 0;
-        for (const k of q.keys) {
-          if (text.includes(normalizeText(k))) {
-            score++;
-          }
-        }
-        if (score > bestScore) {
-          bestScore = score;
-          bestMatch = q;
-        }
-      }
-
-      return bestScore > 0 ? bestMatch : null;
     }
 
     function showToast(title, body) {
@@ -283,18 +195,92 @@
       toast.querySelector('.toast-close').onclick = () => toast.remove();
     }
 
-    document.getElementById('tofas-blue-btn').onclick = () => {
-      const val = document.getElementById('question-input').value;
-      if (!val.trim()) {
-        showToast('اكتب أو الصق السؤال الأول', 'ضع نص السؤال أو الكود في الخانة ثم اضغط على الزر الأزرق.');
-        return;
-      }
+    function readFrameText() {
+      const frame = document.getElementById('proxy-iframe');
+      try {
+        if (frame && frame.contentDocument && frame.contentDocument.body) {
+          return normalizeText(frame.contentDocument.body.innerText || '');
+        }
+      } catch (e) {}
+      return '';
+    }
 
-      const match = findMatchingQuestion(val);
+    function findMatch(text) {
+      if (!text) return null;
+      let best = null;
+      let bestScore = 0;
+      for (const q of QUESTIONS_DB) {
+        let score = 0;
+        for (const k of q.keys) {
+          if (text.includes(normalizeText(k))) score++;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          best = q;
+        }
+      }
+      return bestScore > 0 ? best : null;
+    }
+
+    function clickInsideFrame(choiceNum) {
+      const frame = document.getElementById('proxy-iframe');
+      try {
+        const doc = frame.contentDocument;
+        if (!doc) return false;
+        const els = Array.from(doc.querySelectorAll('button, [role="radio"], [role="button"], label, div'));
+        const visible = els.filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width >= 24 && r.height >= 24 && r.top > 80;
+        });
+        const target = visible[choiceNum - 1];
+        if (target) {
+          target.click();
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function loadViaProxy() {
+      const rawUrl = document.getElementById('target-url').value.trim();
+      const statusEl = document.getElementById('proxy-status');
+      const frame = document.getElementById('proxy-iframe');
+      if (!rawUrl) return;
+
+      statusEl.textContent = 'جاري محاولة جلب الصفحة عبر البروكسي...';
+      try {
+        const apiUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(rawUrl);
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        let html = await res.text();
+        const baseTag = `<base href="${rawUrl}">`;
+        html = html.includes('<head>') ? html.replace('<head>', '<head>' + baseTag) : baseTag + html;
+        frame.srcdoc = html;
+        statusEl.textContent = 'تم تحميل الصفحة داخل البروكسي. اضغط على الزر الأزرق لمطابقة السؤال.';
+      } catch (err) {
+        frame.src = rawUrl;
+        statusEl.textContent = 'تعذر الجلب المباشر عبر البروكسي العام (قد يمنع الموقع الوصول الخارجي أو يتطلب تسجيل دخول). تم وضع الرابط في الإطار كمحاولة مباشرة.';
+      }
+    }
+
+    document.getElementById('load-proxy-btn').onclick = loadViaProxy;
+
+    document.getElementById('tofas-blue-btn').onclick = () => {
+      const text = readFrameText();
+      const match = findMatch(text);
       if (match) {
-        showToast(`سؤال #${match.id} — ${match.answer}`, match.explain);
+        const clicked = clickInsideFrame(match.choiceNum);
+        showToast(
+          `سؤال #${match.id} — ${match.answer}`,
+          clicked
+            ? `تم الضغط على الاختيار تلقائياً. ${match.explain}`
+            : `${match.explain} (لو الاختيار لم يُضغط تلقائياً، اختر ${match.answer})`
+        );
       } else {
-        showToast('لم يتم العثور على مطابقة', 'أضف كلمات السؤال إلى قاعدة الـ 20 سؤال في ملف index.html على GitHub.');
+        showToast(
+          'لم يتم العثور على مطابقة أو الإطار محمي',
+          'إذا لم يظهر نص الاختبار داخل الإطار بسبب حماية الموقع أو تسجيل الدخول، فعندها نحتاج بروكسي يمرر الجلسة أو نستخدم نفس طريقة الفحص على النص.'
+        );
       }
     };
   </script>
