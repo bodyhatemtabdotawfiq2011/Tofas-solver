@@ -3,126 +3,286 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOFAS Helper - GitHub</title>
+  <title>بروكسي — الإنترنت بلا حدود</title>
   <style>
     * { box-sizing: border-box; }
+    :root {
+      --bg: #09090f;
+      --panel: #13131f;
+      --panel-2: #1a1a29;
+      --border: #27273a;
+      --text: #f5f5fa;
+      --muted: #9a9ab0;
+      --grad: linear-gradient(135deg, #22d3ee, #818cf8, #c084fc);
+    }
     body {
       margin: 0;
-      padding-bottom: 115px;
-      background: #0b1120;
-      color: #f8fafc;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 15%, rgba(129, 140, 248, 0.12), transparent 55%), var(--bg);
+      color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
     }
-    .proxy-bar {
+
+    /* شاشة الاتصال الأولية */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 9999;
+      transition: opacity 0.35s ease;
+    }
+    .ring-loader {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      padding: 4px;
+      background: var(--grad);
       display: flex;
       align-items: center;
+      justify-content: center;
+      animation: pulse 1.6s infinite ease-in-out;
+    }
+    .ring-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #38bdf8;
+    }
+    .line-bar {
+      width: 170px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--grad);
+      opacity: 0.85;
+    }
+    .splash-txt {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.96); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* شريط التبويبات العلوي */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px 6px;
       gap: 8px;
-      padding: 10px 12px;
-      background: #111827;
-      border-bottom: 1px solid #1e293b;
-      position: sticky;
-      top: 0;
-      z-index: 9999;
     }
-    .proxy-badge {
-      background: #1e293b;
-      color: #93c5fd;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 6px 10px;
+    .tab-pill {
+      flex: 1;
+      max-width: 240px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px 12px 4px 4px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
+      color: var(--text);
     }
-    .url-input {
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 18px;
+      padding: 6px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    .icon-btn:hover { color: var(--text); background: var(--panel); }
+
+    /* شريط العنوان والتنقل */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px 12px;
+    }
+    .addr-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px 10px;
+      gap: 8px;
+    }
+    .addr-box:focus-within { border-color: #818cf8; }
+    .addr-input {
       flex: 1;
       min-width: 0;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 9px 12px;
+      background: transparent;
+      border: none;
+      color: var(--text);
       font-size: 13px;
+      padding: 8px 4px;
       outline: none;
     }
-    .url-input:focus {
-      border-color: #3b82f6;
-    }
-    .btn-go {
-      background: #1d4ed8;
-      color: #ffffff;
+    .go-btn {
+      background: var(--grad);
+      color: #09090f;
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-hide {
-      background: transparent;
-      color: #94a3b8;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .show-bar-btn {
-      display: none;
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      z-index: 9999;
-      background: #111827;
-      color: #93c5fd;
-      border: 1px solid #334155;
-      border-radius: 999px;
       padding: 6px 12px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
     }
-    .container {
-      max-width: 820px;
-      margin: 14px auto;
-      padding: 0 12px;
+
+    /* الصفحة الرئيسية للبروكسي */
+    #home-view {
+      max-width: 540px;
+      margin: 18px auto 90px;
+      padding: 0 16px;
+      text-align: center;
     }
-    .card {
-      background: #111827;
-      border: 1px solid #1e293b;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+    .hero-ring {
+      width: 82px;
+      height: 82px;
+      margin: 10px auto 14px;
+      border-radius: 50%;
+      padding: 4px;
+      background: var(--grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    textarea {
+    .hero-inner {
       width: 100%;
-      min-height: 110px;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22d3ee, #6366f1);
+    }
+    .sub-tag {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .hero-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      letter-spacing: -0.5px;
+    }
+    .hero-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 0 auto 22px;
+      max-width: 390px;
+    }
+    .search-card {
+      display: flex;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .search-icon-box {
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
-      padding: 12px;
+      background: var(--grad);
+      color: #09090f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .search-card input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
       font-size: 14px;
-      resize: vertical;
       outline: none;
     }
-    textarea:focus {
-      border-color: #3b82f6;
-    }
-    iframe {
-      width: 100%;
-      min-height: 62vh;
-      border: 1px solid #1e293b;
-      border-radius: 14px;
-      background: #0f172a;
-      display: block;
-    }
-    .hint {
-      margin-top: 8px;
+
+    .quick-label {
+      text-align: right;
       font-size: 12px;
-      color: #94a3b8;
-      line-height: 1.5;
+      color: var(--muted);
+      margin-bottom: 10px;
     }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .quick-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 11px;
+    }
+    .quick-item:hover { border-color: #818cf8; background: var(--panel-2); }
+    .quick-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    /* إطار عرض الموقع */
+    #browser-view {
+      display: none;
+      padding: 0 12px 95px;
+    }
+    #frame {
+      width: 100%;
+      height: 74vh;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+    }
+
+    /* الزر الأزرق والإشعار */
     #tofas-blue-btn {
       position: fixed;
       bottom: 20px;
@@ -135,10 +295,10 @@
       font-size: 14px;
       font-weight: 700;
       z-index: 2147483647;
-      box-shadow: 0 8px 22px rgba(37,99,235,0.45);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
       cursor: pointer;
     }
-    #tofas-helper-toast {
+    #tofas-toast {
       position: fixed;
       bottom: 84px;
       right: 16px;
@@ -151,54 +311,79 @@
       border-radius: 14px;
       padding: 14px;
       z-index: 2147483647;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.55);
       font-size: 13px;
       line-height: 1.6;
-    }
-    .toast-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .toast-title {
-      color: #60a5fa;
-      font-weight: 700;
-    }
-    .toast-close {
-      background: none;
-      border: none;
-      color: #94a3b8;
-      font-size: 16px;
-      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.6);
     }
   </style>
 </head>
 <body>
-  <button id="show-bar-btn" class="show-bar-btn" type="button">إظهار الشريط</button>
-
-  <div id="proxy-bar" class="proxy-bar">
-    <span class="proxy-badge">بروكسي</span>
-    <input
-      id="target-url"
-      class="url-input"
-      type="url"
-      value="https://learning.programming-sc.com"
-      placeholder="رابط السيرفر أو صفحة الاختبار..."
-    />
-    <button id="open-btn" class="btn-go" type="button">فتح</button>
-    <button id="hide-bar-btn" class="btn-hide" type="button" title="إخفاء الشريط">✕</button>
+  <div id="splash">
+    <div class="ring-loader"><div class="ring-inner"><div class="ring-dot"></div></div></div>
+    <div class="line-bar"></div>
+    <div class="splash-txt">جاري الاتصال بقناة النقل...</div>
   </div>
 
-  <div class="container">
-    <div class="card">
-      <textarea id="question-text" placeholder="الصق نص السؤال أو الكود هنا لو بتختبر من صفحة GitHub مباشرة..."></textarea>
-      <div class="hint">
-        لو شغّلت سيرفر البروكسي الخاص بيك وحطيت رابطه فوق وضغطت <strong>فتح</strong>، هيفتح جوه الإطار تحت مع حقن الزرار الأزرق والـ 20 سؤال.
+  <div class="tabs-bar">
+    <div style="display:flex;align-items:center;gap:4px;">
+      <button class="icon-btn" id="new-tab-btn" title="تبويب جديد">＋</button>
+      <div class="tab-pill">
+        <span>✕</span>
+        <span id="tab-title">تبويب جديد</span>
+        <span style="background:#27273a;padding:2px 6px;border-radius:6px;font-size:10px;">ت</span>
       </div>
     </div>
-    <iframe id="target-frame" src="about:blank"></iframe>
+    <div class="ring-loader" style="width:28px;height:28px;padding:2px;">
+      <div class="ring-inner"><div class="ring-dot" style="width:7px;height:7px;"></div></div>
+    </div>
   </div>
+
+  <div class="nav-bar">
+    <button class="icon-btn" id="home-btn" title="الرئيسية">›</button>
+    <button class="icon-btn" id="back-btn" title="رجوع">‹</button>
+    <button class="icon-btn" id="reload-btn" title="تحديث">↻</button>
+    <div class="addr-box">
+      <input id="addr-input" class="addr-input" type="text" placeholder="ابحث أو أدخل رابطا" />
+      <button id="go-btn" class="go-btn" type="button">فتح</button>
+    </div>
+    <button class="icon-btn" id="settings-btn" title="إعدادات">⚙</button>
+  </div>
+
+  <main id="home-view">
+    <div class="hero-ring"><div class="hero-inner"><div class="hero-circle"></div></div></div>
+    <div class="sub-tag">نافذتك إلى الإنترنت المفتوح</div>
+    <h1 class="hero-title">الإنترنت بلا حدود.</h1>
+    <p class="hero-desc">تصفح سريع وآمن مع تبويبات خفيفة وتشغيل سلس، صُمم ليكون الإنترنت أقرب إليك.</p>
+
+    <div class="search-card">
+      <div class="search-icon-box">⌕</div>
+      <input id="hero-search" type="text" placeholder="ابحث في الويب أو الصق رابطا..." />
+    </div>
+
+    <div class="quick-label">روابط سريعة</div>
+    <div class="quick-grid">
+      <button class="quick-item" type="button" data-url="https://learning.programming-sc.com">
+        <span class="quick-badge" style="background:#1e3a8a;color:#93c5fd;">T</span>
+        <span>TOFAS</span>
+      </button>
+      <button class="quick-item" type="button" data-url="http://localhost:3000">
+        <span class="quick-badge" style="background:#14532d;color:#86efac;">P</span>
+        <span>بروكسي 3000</span>
+      </button>
+      <button class="quick-item" type="button" data-url="https://github.com">
+        <span class="quick-badge" style="background:#3f1d2e;color:#fda4af;">G</span>
+        <span>GitHub</span>
+      </button>
+      <button class="quick-item" type="button" data-url="https://www.google.com">
+        <span class="quick-badge" style="background:#312e81;color:#c7d2fe;">W</span>
+        <span>ويب</span>
+      </button>
+    </div>
+  </main>
+
+  <section id="browser-view">
+    <iframe id="frame" src="about:blank"></iframe>
+  </section>
 
   <button id="tofas-blue-btn" type="button">إجابة السؤال</button>
 
@@ -226,76 +411,94 @@
       { id: 20, keys: ['split', 'join'], answer: 'split تحول النص إلى مصفوفة و join تدمج المصفوفة في نص', explain: 'تقسيم النص إلى مصفوفة ودمج المصفوفة في نص.' }
     ];
 
-    function normalizeText(str) {
-      return (str || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    setTimeout(() => {
+      const sp = document.getElementById('splash');
+      sp.style.opacity = '0';
+      setTimeout(() => sp.remove(), 350);
+    }, 900);
+
+    const homeView = document.getElementById('home-view');
+    const browserView = document.getElementById('browser-view');
+    const frame = document.getElementById('frame');
+    const addrInput = document.getElementById('addr-input');
+    const heroSearch = document.getElementById('hero-search');
+    const tabTitle = document.getElementById('tab-title');
+
+    function normalizeUrl(raw) {
+      const v = (raw || '').trim();
+      if (!v) return '';
+      if (/^https?:\/\//i.test(v)) return v;
+      if (v.includes('.') || v.startsWith('localhost')) return 'https://' + v.replace(/^https?:\/\//i, '');
+      return 'https://www.google.com/search?q=' + encodeURIComponent(v);
     }
+
+    function openTarget(raw) {
+      const url = normalizeUrl(raw);
+      if (!url) return;
+      addrInput.value = url;
+      homeView.style.display = 'none';
+      browserView.style.display = 'block';
+      tabTitle.textContent = url.replace(/^https?:\/\//i, '').slice(0, 18);
+      frame.src = url;
+    }
+
+    function goHome() {
+      browserView.style.display = 'none';
+      homeView.style.display = 'block';
+      tabTitle.textContent = 'تبويب جديد';
+    }
+
+    document.getElementById('go-btn').onclick = () => openTarget(addrInput.value);
+    addrInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') openTarget(addrInput.value); });
+    heroSearch.addEventListener('keydown', (e) => { if (e.key === 'Enter') openTarget(heroSearch.value); });
+    document.querySelectorAll('.quick-item').forEach((btn) => {
+      btn.onclick = () => openTarget(btn.dataset.url);
+    });
+    document.getElementById('home-btn').onclick = goHome;
+    document.getElementById('new-tab-btn').onclick = goHome;
+    document.getElementById('reload-btn').onclick = () => { if (browserView.style.display !== 'none') frame.src = frame.src; };
+    document.getElementById('back-btn').onclick = () => {
+      try { frame.contentWindow.history.back(); } catch (e) { goHome(); }
+    };
 
     function showToast(title, body) {
-      const old = document.getElementById('tofas-helper-toast');
+      const old = document.getElementById('tofas-toast');
       if (old) old.remove();
-
-      const toast = document.createElement('div');
-      toast.id = 'tofas-helper-toast';
-      toast.innerHTML = `
-        <div class="toast-head">
-          <span class="toast-title">${title}</span>
-          <button class="toast-close" type="button">✕</button>
-        </div>
-        <div>${body}</div>
-      `;
-      document.body.appendChild(toast);
-      toast.querySelector('.toast-close').onclick = () => toast.remove();
+      const t = document.createElement('div');
+      t.id = 'tofas-toast';
+      t.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong style="color:#60a5fa;">${title}</strong><button id="t-close" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;">✕</button></div><div>${body}</div>`;
+      document.body.appendChild(t);
+      document.getElementById('t-close').onclick = () => t.remove();
     }
 
-    function getCombinedText() {
-      let txt = document.getElementById('question-text').value || '';
-      const frame = document.getElementById('target-frame');
+    function norm(s) {
+      return (s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function getText() {
+      let txt = document.body.innerText || '';
       try {
-        if (frame && frame.contentDocument && frame.contentDocument.body) {
+        if (frame.contentDocument && frame.contentDocument.body) {
           txt += ' ' + (frame.contentDocument.body.innerText || '');
         }
       } catch (e) {}
-      return normalizeText(txt);
+      return norm(txt);
     }
 
-    function findMatch(text) {
-      if (!text) return null;
-      let best = null;
-      let bestScore = 0;
+    document.getElementById('tofas-blue-btn').onclick = () => {
+      const pageText = getText();
+      let best = null, bestScore = 0;
       for (const q of QUESTIONS_DB) {
         let score = 0;
         for (const k of q.keys) {
-          if (text.includes(normalizeText(k))) score++;
+          if (pageText.includes(norm(k))) score++;
         }
-        if (score > bestScore) {
-          bestScore = score;
-          best = q;
-        }
+        if (score > bestScore) { bestScore = score; best = q; }
       }
-      return bestScore > 0 ? best : null;
-    }
-
-    document.getElementById('hide-bar-btn').onclick = () => {
-      document.getElementById('proxy-bar').style.display = 'none';
-      document.getElementById('show-bar-btn').style.display = 'block';
-    };
-
-    document.getElementById('show-bar-btn').onclick = () => {
-      document.getElementById('proxy-bar').style.display = 'flex';
-      document.getElementById('show-bar-btn').style.display = 'none';
-    };
-
-    document.getElementById('open-btn').onclick = () => {
-      const url = document.getElementById('target-url').value.trim();
-      if (url) document.getElementById('target-frame').src = url;
-    };
-
-    document.getElementById('tofas-blue-btn').onclick = () => {
-      const match = findMatch(getCombinedText());
-      if (match) {
-        showToast(`سؤال #${match.id} — ${match.answer}`, match.explain);
+      if (best && bestScore > 0) {
+        showToast(`سؤال #${best.id} — ${best.answer}`, best.explain);
       } else {
-        showToast('لم يتم العثور على مطابقة', 'اكتب أو الصق السؤال، أو أضف كلماته المفتاحية إلى QUESTIONS_DB.');
+        showToast('لم يتم العثور على مطابقة', 'افتح صفحة السؤال أو أضف كلماته المفتاحية إلى QUESTIONS_DB.');
       }
     };
   </script>
