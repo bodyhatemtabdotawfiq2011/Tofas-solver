@@ -1,369 +1,302 @@
-// ==UserScript==
-// @name         TOFAS JS Level 1 Helper
-// @namespace    http://tampermonkey.net/
-// @version      1.5
-// @description  زر أزرق عائم يطابق سؤال TOFAS ويختار الإجابة تلقائياً فوق صفحة الاختبار
-// @match        *://*/*
-// @run-at       document-idle
-// @grant        none
-// @updateURL    https://raw.githubusercontent.com/bodyhatemtabdotawfiq2011/Tofas-solver/main/tofas-helper.user.js
-// @downloadURL  https://raw.githubusercontent.com/bodyhatemtabdotawfiq2011/Tofas-solver/main/tofas-helper.user.js
-// ==/UserScript==
-
-(function () {
-  'use strict';
-
-  const QUESTIONS_DB = [
-    {
-      id: 4,
-      keys: ['let num = 5', 'let ans = 0', 'num = ans', 'ans = num + 10'],
-      choiceTexts: ['0', '10'],
-      choiceIndex: 1,
-      answer: '0 ثم 10',
-      explain: 'num أخذت 0 فطُبع 0، ثم ans أخذت 0 + 10 فطُبع 10.'
-    },
-    {
-      id: 1,
-      keys: ['breadprice', '120', '90'],
-      choiceTexts: ['120', '90'],
-      choiceIndex: 0,
-      answer: 'الاختيار 1',
-      explain: 'يتم تعريف المتغير ثم تحديث قيمته قبل الطباعة حسب المطلوب.'
-    },
-    {
-      id: 2,
-      keys: ['جبل', 'بحر', 'place'],
-      choiceTexts: ['جبل', 'بحر'],
-      choiceIndex: 2,
-      answer: 'الاختيار 3',
-      explain: 'يُطبع "جبل" أولاً ثم يُحدّث place إلى "بحر" ثم يُطبع ثانياً.'
-    },
-    {
-      id: 3,
-      keys: ['2 + 2', '2 * 2', 'حدد البرنامج الذي يقوم بإخراج ما يلي'],
-      choiceTexts: ['4'],
-      choiceIndex: 0,
-      answer: 'البرنامج الذي يخرج 4 ثم 4',
-      explain: '2 + 2 = 4 و 2 * 2 = 4.'
-    },
-    {
-      id: 5,
-      keys: ['console.log', 'typeof'],
-      choiceTexts: ['typeof', 'console.log'],
-      choiceIndex: null,
-      answer: 'راجع نوع القيمة مع typeof',
-      explain: 'console.log تطبع و typeof ترجع نوع البيانات.'
-    },
-    {
-      id: 6,
-      keys: ['const', 'قيمة ثابتة', 'تغيير قيمة'],
-      choiceTexts: ['const', 'let'],
-      choiceIndex: null,
-      answer: 'const للقيمة الثابتة و let للقيمة القابلة للتغيير',
-      explain: 'const لا يُعاد إسناد قيمة جديدة له، و let يُحدّث داخل نطاقه.'
-    },
-    {
-      id: 7,
-      keys: ['alert', 'prompt'],
-      choiceTexts: ['prompt', 'alert'],
-      choiceIndex: null,
-      answer: 'prompt للإدخال و alert للتنبيه',
-      explain: 'prompt يأخذ إدخالاً من المستخدم و alert يعرض رسالة.'
-    },
-    {
-      id: 8,
-      keys: ['function', 'return'],
-      choiceTexts: ['return'],
-      choiceIndex: null,
-      answer: 'return تُرجع القيمة وتُنهي الدالة',
-      explain: 'return ترجع ناتج الدالة وتوقف تنفيذ ما بعدها بداخلها.'
-    },
-    {
-      id: 9,
-      keys: ['if', 'else'],
-      choiceTexts: ['else', 'if'],
-      choiceIndex: null,
-      answer: 'if للشرط المتحقق و else لغيره',
-      explain: 'ينفذ بلوك if عند تحقق الشرط و else في الحالة الأخرى.'
-    },
-    {
-      id: 10,
-      keys: ['for', 'while'],
-      choiceTexts: ['for', 'while'],
-      choiceIndex: null,
-      answer: 'حلقات التكرار',
-      explain: 'تُستخدم لتكرار تنفيذ الأوامر.'
-    },
-    {
-      id: 11,
-      keys: ['push', 'pop'],
-      choiceTexts: ['push', 'pop'],
-      choiceIndex: null,
-      answer: 'push للإضافة في النهاية و pop لحذف الأخير',
-      explain: 'push تضيف عنصراً في آخر المصفوفة و pop تحذف آخر عنصر.'
-    },
-    {
-      id: 12,
-      keys: ['length', 'slice'],
-      choiceTexts: ['length', 'slice'],
-      choiceIndex: null,
-      answer: 'length للطول و slice لاقتطاع جزء',
-      explain: 'length تعطي الطول و slice تستخرج جزءاً.'
-    },
-    {
-      id: 13,
-      keys: ['true', 'false', 'boolean'],
-      choiceTexts: ['boolean', 'true', 'false'],
-      choiceIndex: null,
-      answer: 'قيمة منطقية true أو false',
-      explain: 'Boolean يحتمل true أو false.'
-    },
-    {
-      id: 14,
-      keys: ['nan', 'null', 'undefined'],
-      choiceTexts: ['undefined', 'null', 'nan'],
-      choiceIndex: null,
-      answer: 'undefined / null / NaN',
-      explain: 'كل قيمة لها دلالة مختلفة في الجافاسكريبت.'
-    },
-    {
-      id: 15,
-      keys: ['===', '!=='],
-      choiceTexts: ['===', '!=='],
-      choiceIndex: null,
-      answer: 'مقارنة صارمة للقيمة والنوع',
-      explain: 'تتحقق من تساوي القيمة ونوع البيانات معاً.'
-    },
-    {
-      id: 16,
-      keys: ['&&', '||'],
-      choiceTexts: ['&&', '||'],
-      choiceIndex: null,
-      answer: '&& (و) و || (أو)',
-      explain: 'معاملات الربط المنطقي.'
-    },
-    {
-      id: 17,
-      keys: ['++', '--'],
-      choiceTexts: ['++', '--'],
-      choiceIndex: null,
-      answer: 'زيادة أو إنقاص بمقدار 1',
-      explain: 'تعدل القيمة بمقدار واحد.'
-    },
-    {
-      id: 18,
-      keys: ['math.floor', 'math.round'],
-      choiceTexts: ['math.floor', 'math.round'],
-      choiceIndex: null,
-      answer: 'تقريب الأرقام في Math',
-      explain: 'Math.floor تقرب للأسفل و Math.round تقرب للأقرب.'
-    },
-    {
-      id: 19,
-      keys: ['parseint', 'number'],
-      choiceTexts: ['parseint', 'number'],
-      choiceIndex: null,
-      answer: 'تحويل النص إلى رقم',
-      explain: 'تحويل القيمة النصية إلى رقم صحيح أو عددي.'
-    },
-    {
-      id: 20,
-      keys: ['split', 'join'],
-      choiceTexts: ['split', 'join'],
-      choiceIndex: null,
-      answer: 'split للتقسيم و join للدمج',
-      explain: 'split تحول النص إلى مصفوفة و join تدمج المصفوفة في نص.'
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOFAS JS Level 1 Helper</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      padding-bottom: 115px;
+      background: #0b1120;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
     }
-  ];
+    .card {
+      max-width: 520px;
+      margin: 0 auto;
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: #60a5fa;
+    }
+    p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: #3b82f6;
+    }
+    .meta {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    #tofas-blue-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 16px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 999999;
+      box-shadow: 0 8px 22px rgba(37,99,235,0.45);
+      cursor: pointer;
+    }
+    #tofas-helper-toast {
+      position: fixed;
+      bottom: 84px;
+      right: 16px;
+      left: 16px;
+      max-width: 440px;
+      margin-right: auto;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #3b82f6;
+      border-radius: 14px;
+      padding: 14px;
+      z-index: 999999;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .toast-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .toast-title {
+      color: #60a5fa;
+      font-weight: 700;
+    }
+    .toast-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>مساعد أسئلة TOFAS JS</h1>
+    <p>اكتب أو الصق الكود أو كلمات السؤال هنا، ثم اضغط على الزر الأزرق في أسفل اليمين لإظهار الإجابة.</p>
+    <textarea id="question-input" placeholder="مثال: let num = 5; let ans = 0; num = ans; console.log(num); ans = num + 10;"></textarea>
+    <div class="meta">القاعدة الحالية تضم 20 سؤالاً جاهزة ويمكن تعديلها مباشرة في ملف index.html على GitHub.</div>
+  </div>
 
-  function normalizeText(str) {
-    return (str || '').toLowerCase().replace(/\s+/g, ' ').trim();
-  }
+  <button id="tofas-blue-btn" type="button">إجابة السؤال</button>
 
-  function getAllRoots() {
-    const roots = [document];
-    document.querySelectorAll('iframe').forEach((frame) => {
-      try {
-        if (frame.contentDocument && frame.contentDocument.body) {
-          roots.push(frame.contentDocument);
+  <script>
+    const QUESTIONS_DB = [
+      {
+        id: 1,
+        keys: ['breadprice', '120', '90'],
+        answer: 'الاختيار (1)',
+        explain: 'يتم تعريف المتغير ثم تحديث قيمته قبل الطباعة حسب المطلوب.'
+      },
+      {
+        id: 2,
+        keys: ['جبل', 'بحر', 'place'],
+        answer: 'الاختيار (3)',
+        explain: 'يُطبع "جبل" أولاً ثم يُحدّث المتغير place إلى "بحر" ثم يُطبع ثانياً.'
+      },
+      {
+        id: 3,
+        keys: ['2 + 2', '2 * 2', '4'],
+        answer: 'البرنامج الذي يخرج 4 ثم 4',
+        explain: '2 + 2 يساوي 4 و 2 * 2 يساوي 4، فيخرج 4 ثم 4.'
+      },
+      {
+        id: 4,
+        keys: ['let num = 5', 'let ans = 0', 'num = ans', 'ans = num + 10'],
+        answer: '0 ثم 10',
+        explain: 'num أخذت قيمة ans (وهي 0) فطُبع 0، ثم ans أخذت 0 + 10 فطُبع 10.'
+      },
+      {
+        id: 5,
+        keys: ['console.log', 'typeof'],
+        answer: 'نوع القيمة المعروضة عبر typeof',
+        explain: 'console.log تطبع الناتج و typeof ترجع نوع البيانات.'
+      },
+      {
+        id: 6,
+        keys: ['const', 'قيمة ثابتة', 'تغيير قيمة'],
+        answer: 'const للقيمة الثابتة و let للقيمة القابلة للتغيير',
+        explain: 'const لا يُعاد إسناد قيمة جديدة له، و let يُحدّث داخل نطاقه.'
+      },
+      {
+        id: 7,
+        keys: ['alert', 'prompt'],
+        answer: 'prompt لإدخال قيمة و alert لعرض رسالة',
+        explain: 'prompt يفتح نافذة إدخال للمستخدم و alert يعرض رسالة تنبيه.'
+      },
+      {
+        id: 8,
+        keys: ['function', 'return'],
+        answer: 'return تُرجع القيمة وتُنهي الدالة',
+        explain: 'return ترجع ناتج الدالة وتوقف تنفيذ ما بعدها بداخلها.'
+      },
+      {
+        id: 9,
+        keys: ['if', 'else'],
+        answer: 'تنفيذ if عند تحقق الشرط و else عند عدم تحققه',
+        explain: 'ينفذ بلوك if عند تحقق الشرط و else في الحالة الأخرى.'
+      },
+      {
+        id: 10,
+        keys: ['for', 'while'],
+        answer: 'حلقات التكرار لتنفيذ الأوامر',
+        explain: 'تُستخدم لتكرار تنفيذ نفس الكود أو طالما الشرط متحقق.'
+      },
+      {
+        id: 11,
+        keys: ['push', 'pop'],
+        answer: 'push تضيف عنصراً للنهاية و pop تحذف آخر عنصر',
+        explain: 'push تُلحق عنصراً في آخر المصفوفة و pop تزيل آخر عنصر.'
+      },
+      {
+        id: 12,
+        keys: ['length', 'slice'],
+        answer: 'length تعطي الطول و slice تقتطع جزءاً',
+        explain: 'length ترجع عدد العناصر أو الأحرف و slice تستخرج جزءاً.'
+      },
+      {
+        id: 13,
+        keys: ['true', 'false', 'boolean'],
+        answer: 'قيمة منطقية إما true أو false',
+        explain: 'نوع البيانات المنطقي Boolean يحتمل true أو false فقط.'
+      },
+      {
+        id: 14,
+        keys: ['nan', 'null', 'undefined'],
+        answer: 'undefined / null / NaN',
+        explain: 'undefined قيمة غير محددة، null قيمة فارغة مقصودة، NaN ناتج عملية غير رقمية.'
+      },
+      {
+        id: 15,
+        keys: ['===', '!=='],
+        answer: 'مقارنة صارمة تتحقق من القيمة والنوع معاً',
+        explain: '=== ترجع true فقط إذا تساوت القيمة ونوع البيانات معاً.'
+      },
+      {
+        id: 16,
+        keys: ['&&', '||'],
+        answer: '&& تعني (و) و || تعني (أو)',
+        explain: 'في && يجب تحقق كل الشروط، وفي || يكفي تحقق شرط واحد.'
+      },
+      {
+        id: 17,
+        keys: ['++', '--'],
+        answer: '++ تزيد بمقدار 1 و -- تنقص بمقدار 1',
+        explain: 'تعدل قيمة المتغير الرقمي بمقدار واحد.'
+      },
+      {
+        id: 18,
+        keys: ['math.floor', 'math.round'],
+        answer: 'Math.floor تقرب للأسفل و Math.round تقرب للأقرب',
+        explain: 'Math.floor تقرب للأسفل و Math.round تقرب لأقرب عدد صحيح.'
+      },
+      {
+        id: 19,
+        keys: ['parseint', 'number'],
+        answer: 'تحويل النص الرقمي إلى رقم',
+        explain: 'تحول السلاسل النصية التي تمثل أرقاماً إلى قيمة رقمية.'
+      },
+      {
+        id: 20,
+        keys: ['split', 'join'],
+        answer: 'split تحول النص إلى مصفوفة و join تدمج المصفوفة في نص',
+        explain: 'split تقسم النص إلى عناصر مصفوفة و join تدمجها في نص واحد.'
+      }
+    ];
+
+    function normalizeText(str) {
+      return (str || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function findMatchingQuestion(queryText) {
+      const text = normalizeText(queryText);
+      if (!text) return null;
+
+      let bestMatch = null;
+      let bestScore = 0;
+
+      for (const q of QUESTIONS_DB) {
+        let score = 0;
+        for (const k of q.keys) {
+          if (text.includes(normalizeText(k))) {
+            score++;
+          }
         }
-      } catch (e) {}
-    });
-    return roots;
-  }
-
-  function getAllVisibleText() {
-    return normalizeText(
-      getAllRoots()
-        .map((root) => (root.body ? root.body.innerText || '' : ''))
-        .join(' ')
-    );
-  }
-
-  function findMatchingQuestion() {
-    const pageText = getAllVisibleText();
-    let bestMatch = null;
-    let bestScore = 0;
-
-    for (const q of QUESTIONS_DB) {
-      let score = 0;
-      for (const k of q.keys) {
-        if (pageText.includes(normalizeText(k))) {
-          score++;
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = q;
         }
       }
-      if (score > bestScore) {
-        bestScore = score;
-        bestMatch = q;
+
+      return bestScore > 0 ? bestMatch : null;
+    }
+
+    function showToast(title, body) {
+      const old = document.getElementById('tofas-helper-toast');
+      if (old) old.remove();
+
+      const toast = document.createElement('div');
+      toast.id = 'tofas-helper-toast';
+      toast.innerHTML = `
+        <div class="toast-head">
+          <span class="toast-title">${title}</span>
+          <button class="toast-close" type="button">✕</button>
+        </div>
+        <div>${body}</div>
+      `;
+      document.body.appendChild(toast);
+      toast.querySelector('.toast-close').onclick = () => toast.remove();
+    }
+
+    document.getElementById('tofas-blue-btn').onclick = () => {
+      const val = document.getElementById('question-input').value;
+      if (!val.trim()) {
+        showToast('اكتب أو الصق السؤال الأول', 'ضع نص السؤال أو الكود في الخانة ثم اضغط على الزر الأزرق.');
+        return;
       }
-    }
 
-    return bestScore > 0 ? bestMatch : null;
-  }
-
-  function triggerElementClick(el) {
-    if (!el) return false;
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    ['pointerdown', 'mousedown', 'mouseup', 'click'].forEach((type) => {
-      el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window }));
-    });
-    if (typeof el.click === 'function') el.click();
-    return true;
-  }
-
-  function getChoiceElements() {
-    const selectors = [
-      'button',
-      '[role="radio"]',
-      '[role="option"]',
-      '[role="button"]',
-      'label',
-      'input[type="radio"]',
-      '.option',
-      '.choice',
-      '.answer',
-      'div[class*="option"]',
-      'div[class*="choice"]',
-      'div[class*="answer"]'
-    ].join(',');
-
-    const list = [];
-    getAllRoots().forEach((root) => {
-      root.querySelectorAll(selectors).forEach((el) => {
-        if (el.id === 'tofas-blue-btn' || el.closest('#tofas-helper-toast')) return;
-        const rect = el.getBoundingClientRect();
-        if (rect.width >= 24 && rect.height >= 24 && rect.top > 120) {
-          list.push(el);
-        }
-      });
-    });
-    return list;
-  }
-
-  function autoSelectAnswer(question) {
-    if (!question) return false;
-    const candidates = getChoiceElements();
-
-    if (Array.isArray(question.choiceTexts) && question.choiceTexts.length > 0) {
-      for (const targetText of question.choiceTexts) {
-        const normTarget = normalizeText(targetText);
-        const found = candidates.find((el) => normalizeText(el.innerText).includes(normTarget));
-        if (found && triggerElementClick(found)) {
-          return true;
-        }
-      }
-    }
-
-    if (typeof question.choiceIndex === 'number' && candidates[question.choiceIndex]) {
-      return triggerElementClick(candidates[question.choiceIndex]);
-    }
-
-    return false;
-  }
-
-  function showToast(title, body) {
-    const old = document.getElementById('tofas-helper-toast');
-    if (old) old.remove();
-
-    const toast = document.createElement('div');
-    toast.id = 'tofas-helper-toast';
-    toast.style.cssText = [
-      'position:fixed',
-      'bottom:84px',
-      'right:16px',
-      'left:16px',
-      'max-width:420px',
-      'margin-left:auto',
-      'background:#0f172a',
-      'color:#f8fafc',
-      'border:1px solid #3b82f6',
-      'border-radius:12px',
-      'padding:12px 14px',
-      'z-index:2147483647',
-      'box-shadow:0 10px 25px rgba(0,0,0,0.45)',
-      'font-family:system-ui,-apple-system,sans-serif',
-      'direction:rtl',
-      'text-align:right',
-      'font-size:13px',
-      'line-height:1.5'
-    ].join(';');
-
-    toast.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <strong style="color:#60a5fa;">${title}</strong>
-        <button id="tofas-toast-close" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;">✕</button>
-      </div>
-      <div>${body}</div>
-    `;
-
-    document.body.appendChild(toast);
-    document.getElementById('tofas-toast-close').onclick = () => toast.remove();
-  }
-
-  function createFloatingBlueButton() {
-    if (!document.body || document.getElementById('tofas-blue-btn')) return;
-
-    const btn = document.createElement('button');
-    btn.id = 'tofas-blue-btn';
-    btn.type = 'button';
-    btn.textContent = 'إجابة السؤال';
-    btn.style.cssText = [
-      'position:fixed',
-      'bottom:20px',
-      'right:16px',
-      'background:#2563eb',
-      'color:#ffffff',
-      'border:none',
-      'border-radius:999px',
-      'padding:12px 18px',
-      'font-size:14px',
-      'font-weight:700',
-      'z-index:2147483647',
-      'box-shadow:0 8px 20px rgba(37,99,235,0.45)',
-      'cursor:pointer'
-    ].join(';');
-
-    btn.onclick = () => {
-      const match = findMatchingQuestion();
+      const match = findMatchingQuestion(val);
       if (match) {
-        const clicked = autoSelectAnswer(match);
-        showToast(
-          `سؤال #${match.id} — ${match.answer}`,
-          clicked
-            ? `تم الضغط على الاختيار تلقائياً. ${match.explain}`
-            : `لم أستطع تحديد زر الاختيار تلقائياً في الصفحة؛ اختر: ${match.answer}. ${match.explain}`
-        );
+        showToast(`سؤال #${match.id} — ${match.answer}`, match.explain);
       } else {
-        showToast(
-          'لم يتم العثور على مطابقة بعد',
-          `القاعدة الحالية تحتوي على ${QUESTIONS_DB.length} أسئلة. صوّر السؤال الحالي عشان نضيفه.`
-        );
+        showToast('لم يتم العثور على مطابقة', 'أضف كلمات السؤال إلى قاعدة الـ 20 سؤال في ملف index.html على GitHub.');
       }
     };
-
-    document.body.appendChild(btn);
-  }
-
-  createFloatingBlueButton();
-  setInterval(createFloatingBlueButton, 1500);
-})();
+  </script>
+</body>
+</html>
