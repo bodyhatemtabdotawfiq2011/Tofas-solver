@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بروكسي — الإنترنت بلا حدود</title>
+  <title>TOFAS Mock Exam — بوابة الاختبار</title>
   <style>
     * { box-sizing: border-box; }
     :root {
@@ -14,493 +14,555 @@
       --text: #f5f5fa;
       --muted: #9a9ab0;
       --grad: linear-gradient(135deg, #22d3ee, #818cf8, #c084fc);
+      --accent: #1d2b8a;
+      --accent-2: #e11d74;
     }
-    body {
+    html, body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 15%, rgba(129, 140, 248, 0.12), transparent 55%), var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
-    /* شاشة الاتصال الأولية */
-    #splash {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      z-index: 9999;
-      transition: opacity 0.35s ease;
-    }
-    .ring-loader {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      padding: 4px;
-      background: var(--grad);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: pulse 1.6s infinite ease-in-out;
-    }
-    .ring-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .ring-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #38bdf8;
-    }
-    .line-bar {
-      width: 170px;
-      height: 2px;
-      border-radius: 999px;
-      background: var(--grad);
-      opacity: 0.85;
-    }
-    .splash-txt {
-      font-size: 13px;
-      color: var(--muted);
-    }
-    @keyframes pulse {
-      0%, 100% { transform: scale(0.96); }
-      50% { transform: scale(1.05); }
-    }
-
-    /* شريط التبويبات العلوي */
-    .tabs-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px 6px;
-      gap: 8px;
-    }
-    .tab-pill {
-      flex: 1;
-      max-width: 240px;
+    /* شريط المتصفح العلوي */
+    .browser-top {
       background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px 12px 4px 4px;
-      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
       font-size: 12px;
-      color: var(--text);
+      font-weight: 700;
     }
-    .icon-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 18px;
-      padding: 6px;
-      cursor: pointer;
-      border-radius: 8px;
+    .dot-grad {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--grad);
+      display: inline-block;
     }
-    .icon-btn:hover { color: var(--text); background: var(--panel); }
-
-    /* شريط العنوان والتنقل */
-    .nav-bar {
+    .mode-switch {
       display: flex;
-      align-items: center;
       gap: 6px;
-      padding: 6px 12px 12px;
     }
-    .addr-box {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      background: var(--panel);
+    .pill-btn {
+      background: var(--panel-2);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 4px 10px;
-      gap: 8px;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .addr-box:focus-within { border-color: #818cf8; }
-    .addr-input {
+    .pill-btn.active {
+      background: var(--grad);
+      color: #09090f;
+      border-color: transparent;
+    }
+    .url-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .url-input {
       flex: 1;
       min-width: 0;
-      background: transparent;
-      border: none;
+      background: var(--bg);
       color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
       font-size: 13px;
-      padding: 8px 4px;
       outline: none;
+      direction: ltr;
+      text-align: left;
     }
     .go-btn {
       background: var(--grad);
       color: #09090f;
       border: none;
-      border-radius: 10px;
-      padding: 6px 12px;
+      border-radius: 12px;
+      padding: 9px 14px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-    }
-
-    /* الصفحة الرئيسية للبروكسي */
-    #home-view {
-      max-width: 540px;
-      margin: 18px auto 90px;
-      padding: 0 16px;
-      text-align: center;
-    }
-    .hero-ring {
-      width: 82px;
-      height: 82px;
-      margin: 10px auto 14px;
-      border-radius: 50%;
-      padding: 4px;
-      background: var(--grad);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .hero-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .hero-circle {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #22d3ee, #6366f1);
-    }
-    .sub-tag {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .hero-title {
-      font-size: 28px;
-      font-weight: 800;
-      margin: 0 0 10px;
-      letter-spacing: -0.5px;
-    }
-    .hero-desc {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.7;
-      margin: 0 auto 22px;
-      max-width: 390px;
-    }
-    .search-card {
-      display: flex;
-      align-items: center;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 8px;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-    .search-icon-box {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--grad);
-      color: #09090f;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 18px;
       flex-shrink: 0;
     }
-    .search-card input {
-      flex: 1;
-      background: transparent;
+
+    /* حاوية الصفحة */
+    .container {
+      max-width: 560px;
+      margin: 16px auto 40px;
+      padding: 0 14px;
+    }
+
+    /* بنر التنبيه العلوي */
+    .notice-banner {
+      background: linear-gradient(135deg, #3b2606, #593908);
+      border: 1px solid #8a5a10;
+      color: #fde68a;
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      margin-bottom: 18px;
+      line-height: 1.65;
+      font-size: 13px;
+    }
+    .notice-banner .cta-btn {
+      display: inline-block;
+      margin-top: 10px;
+      background: #f59e0b;
+      color: #111827;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 18px;
+      border-radius: 10px;
       border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    /* لوجو TOFAS */
+    .tofas-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px 14px;
+    }
+    .tofas-logo {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      direction: ltr;
+    }
+    .tofas-word {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .tofas-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* كارت تسجيل الدخول */
+    .login-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+    .login-title {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      direction: ltr;
+    }
+    .login-desc {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 20px;
+      direction: ltr;
+    }
+    .field-group {
+      margin-bottom: 16px;
+      direction: ltr;
+      text-align: left;
+    }
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 7px;
       color: var(--text);
+    }
+    .field-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
       font-size: 14px;
       outline: none;
     }
-
-    .quick-label {
-      text-align: right;
-      font-size: 12px;
+    .field-input:focus {
+      border-color: #60a5fa;
+    }
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pass-wrap .field-input {
+      padding-right: 42px;
+    }
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
       color: var(--muted);
-      margin-bottom: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 4px;
     }
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+    .login-submit {
+      width: 100%;
+      background: var(--grad);
+      color: #09090f;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 6px;
     }
-    .quick-item {
+    .status-msg {
+      margin-top: 12px;
+      font-size: 12px;
+      text-align: center;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    /* صندوق الثيمات والبيانات */
+    .extra-box {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      color: var(--text);
-      font-size: 11px;
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 16px;
     }
-    .quick-item:hover { border-color: #818cf8; background: var(--panel-2); }
-    .quick-badge {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
+    .theme-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    #theme-select {
+      flex: 1;
+      min-width: 0;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    .copy-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .profile-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 13px;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
 
     /* إطار عرض الموقع */
-    #browser-view {
+    #frame-box {
       display: none;
-      padding: 0 12px 95px;
-    }
-    #frame {
-      width: 100%;
-      height: 74vh;
+      margin-top: 14px;
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
     }
-
-    /* الزر الأزرق والإشعار */
-    #tofas-blue-btn {
-      position: fixed;
-      bottom: 20px;
-      right: 16px;
-      background: #2563eb;
-      color: #ffffff;
+    #site-frame {
+      width: 100%;
+      height: 72vh;
       border: none;
-      border-radius: 999px;
-      padding: 13px 20px;
-      font-size: 14px;
-      font-weight: 700;
-      z-index: 2147483647;
-      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
-      cursor: pointer;
+      background: #fff;
+      display: block;
     }
-    #tofas-toast {
-      position: fixed;
-      bottom: 84px;
-      right: 16px;
-      left: 16px;
-      max-width: 440px;
-      margin-right: auto;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #3b82f6;
-      border-radius: 14px;
-      padding: 14px;
-      z-index: 2147483647;
-      font-size: 13px;
-      line-height: 1.6;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.6);
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 24px;
+      direction: ltr;
     }
   </style>
 </head>
 <body>
-  <div id="splash">
-    <div class="ring-loader"><div class="ring-inner"><div class="ring-dot"></div></div></div>
-    <div class="line-bar"></div>
-    <div class="splash-txt">جاري الاتصال بقناة النقل...</div>
-  </div>
-
-  <div class="tabs-bar">
-    <div style="display:flex;align-items:center;gap:4px;">
-      <button class="icon-btn" id="new-tab-btn" title="تبويب جديد">＋</button>
-      <div class="tab-pill">
-        <span>✕</span>
-        <span id="tab-title">تبويب جديد</span>
-        <span style="background:#27273a;padding:2px 6px;border-radius:6px;font-size:10px;">ت</span>
+  <div class="browser-top">
+    <div class="top-row">
+      <div class="brand-pill">
+        <span class="dot-grad"></span>
+        <span>TOFAS Portal</span>
+      </div>
+      <div class="mode-switch">
+        <button class="pill-btn active" id="view-portal-btn" type="button">صفحة الدخول</button>
+        <button class="pill-btn" id="view-frame-btn" type="button">عرض الموقع</button>
       </div>
     </div>
-    <div class="ring-loader" style="width:28px;height:28px;padding:2px;">
-      <div class="ring-inner"><div class="ring-dot" style="width:7px;height:7px;"></div></div>
+    <div class="url-bar">
+      <input id="url-input" class="url-input" type="text" value="https://egy.learning.programming-sc.com" />
+      <button id="open-direct-btn" class="go-btn" type="button">فتح الموقع</button>
     </div>
   </div>
 
-  <div class="nav-bar">
-    <button class="icon-btn" id="home-btn" title="الرئيسية">›</button>
-    <button class="icon-btn" id="back-btn" title="رجوع">‹</button>
-    <button class="icon-btn" id="reload-btn" title="تحديث">↻</button>
-    <div class="addr-box">
-      <input id="addr-input" class="addr-input" type="text" placeholder="ابحث أو أدخل رابطا" />
-      <button id="go-btn" class="go-btn" type="button">فتح</button>
+  <div class="container">
+    <div id="portal-view">
+      <div class="notice-banner">
+        <div>دا موقع لعمل الامتحان التجريبي فقط ، وليس الرسمي</div>
+        <div>المجاني ممكن يغلط ، المدفوع مبيغلطش.</div>
+        <div>عاوز تشترك في حل الامتحان الرسمي يوم 14 و15 و16 وتجيب 100%؟</div>
+        <button class="cta-btn" id="subscribe-btn" type="button">اضغط هنا</button>
+      </div>
+
+      <div class="tofas-header">
+        <div class="tofas-logo">
+          <span class="tofas-word">TOFAS</span>
+          <span class="tofas-sub">Mock Exam</span>
+        </div>
+        <button class="copy-btn" id="lang-hint-btn" type="button">AR / EN</button>
+      </div>
+
+      <form class="login-card" id="login-form">
+        <h1 class="login-title">Login to your account</h1>
+        <p class="login-desc">Enter your credentials to access your account</p>
+
+        <div class="field-group">
+          <label class="field-label" for="username-input">Username</label>
+          <input class="field-input" id="username-input" type="text" placeholder="Username" autocomplete="username" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="password-input">Password</label>
+          <div class="pass-wrap">
+            <input class="field-input" id="password-input" type="password" placeholder="Password" autocomplete="current-password" />
+            <button class="eye-btn" id="toggle-pass-btn" type="button" title="إظهار/إخفاء كلمة المرور">👁</button>
+          </div>
+        </div>
+
+        <button class="login-submit" type="submit">Login</button>
+        <div class="status-msg" id="login-status"></div>
+      </form>
+
+      <div class="extra-box">
+        <label for="theme-select" style="font-size:12px;color:var(--muted);">ميكس الألوان (35 ثيم):</label>
+        <div class="theme-row">
+          <select id="theme-select"></select>
+          <button class="copy-btn" id="rand-theme-btn" type="button">عشوائي</button>
+        </div>
+
+        <div class="profile-row">
+          <div>
+            <div style="font-size:13px;font-weight:700;">Abdelrahman | عبدالرحمن</div>
+            <div style="font-size:12px;color:var(--muted);direction:ltr;">01557391031</div>
+          </div>
+          <button class="copy-btn" id="copy-phone-btn" type="button">نسخ الرقم</button>
+        </div>
+      </div>
     </div>
-    <button class="icon-btn" id="settings-btn" title="إعدادات">⚙</button>
+
+    <div id="frame-box">
+      <div style="padding:10px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="font-size:12px;color:var(--muted);">لو الموقع رفض يظهر جوه الإطار، دوس «فتح الموقع» في الشريط فوق.</span>
+        <button class="copy-btn" id="back-portal-btn" type="button">رجوع للدخول</button>
+      </div>
+      <iframe id="site-frame" src="about:blank"></iframe>
+    </div>
+
+    <div class="footer-note">© 2026 SPRIX. All rights reserved.</div>
   </div>
-
-  <main id="home-view">
-    <div class="hero-ring"><div class="hero-inner"><div class="hero-circle"></div></div></div>
-    <div class="sub-tag">نافذتك إلى الإنترنت المفتوح</div>
-    <h1 class="hero-title">الإنترنت بلا حدود.</h1>
-    <p class="hero-desc">تصفح سريع وآمن مع تبويبات خفيفة وتشغيل سلس، صُمم ليكون الإنترنت أقرب إليك.</p>
-
-    <div class="search-card">
-      <div class="search-icon-box">⌕</div>
-      <input id="hero-search" type="text" placeholder="ابحث في الويب أو الصق رابطا..." />
-    </div>
-
-    <div class="quick-label">روابط سريعة</div>
-    <div class="quick-grid">
-      <button class="quick-item" type="button" data-url="https://learning.programming-sc.com">
-        <span class="quick-badge" style="background:#1e3a8a;color:#93c5fd;">T</span>
-        <span>TOFAS</span>
-      </button>
-      <button class="quick-item" type="button" data-url="http://localhost:3000">
-        <span class="quick-badge" style="background:#14532d;color:#86efac;">P</span>
-        <span>بروكسي 3000</span>
-      </button>
-      <button class="quick-item" type="button" data-url="https://github.com">
-        <span class="quick-badge" style="background:#3f1d2e;color:#fda4af;">G</span>
-        <span>GitHub</span>
-      </button>
-      <button class="quick-item" type="button" data-url="https://www.google.com">
-        <span class="quick-badge" style="background:#312e81;color:#c7d2fe;">W</span>
-        <span>ويب</span>
-      </button>
-    </div>
-  </main>
-
-  <section id="browser-view">
-    <iframe id="frame" src="about:blank"></iframe>
-  </section>
-
-  <button id="tofas-blue-btn" type="button">إجابة السؤال</button>
 
   <script>
-    const QUESTIONS_DB = [
-      { id: 1, keys: ['breadprice', '120', '90'], answer: 'الاختيار (1)', explain: 'تحديث قيمة المتغير ثم الطباعة حسب المطلوب.' },
-      { id: 2, keys: ['جبل', 'بحر', 'place'], answer: 'الاختيار (3)', explain: 'يُطبع "جبل" أولاً ثم يُحدّث place إلى "بحر" ثم يُطبع ثانياً.' },
-      { id: 3, keys: ['2 + 2', '2 * 2', '4'], answer: 'البرنامج الذي يخرج 4 ثم 4', explain: '2 + 2 = 4 و 2 * 2 = 4، فيخرج 4 ثم 4.' },
-      { id: 4, keys: ['let num = 5', 'let ans = 0', 'num = ans', 'ans = num + 10'], answer: '0 ثم 10', explain: 'num أخذت 0 فطُبع 0، ثم ans أخذت 0 + 10 فطُبع 10.' },
-      { id: 5, keys: ['console.log', 'typeof'], answer: 'نوع القيمة عبر typeof', explain: 'console.log تطبع و typeof ترجع نوع البيانات.' },
-      { id: 6, keys: ['const', 'قيمة ثابتة', 'تغيير قيمة'], answer: 'const للقيمة الثابتة و let للقيمة القابلة للتغيير', explain: 'const لا يُعاد إسناد قيمة جديدة له، و let يُحدّث داخل نطاقه.' },
-      { id: 7, keys: ['alert', 'prompt'], answer: 'prompt لإدخال قيمة و alert لعرض رسالة', explain: 'prompt يفتح نافذة إدخال و alert يظهر رسالة تنبيه.' },
-      { id: 8, keys: ['function', 'return'], answer: 'return تُرجع القيمة وتُنهي الدالة', explain: 'return ترجع ناتج الدالة وتوقف تنفيذ ما بعدها بداخلها.' },
-      { id: 9, keys: ['if', 'else'], answer: 'تنفيذ if عند تحقق الشرط و else عند عدم تحققه', explain: 'ينفذ بلوك if عند تحقق الشرط و else في الحالة الأخرى.' },
-      { id: 10, keys: ['for', 'while'], answer: 'حلقات التكرار لتنفيذ الأوامر', explain: 'تُستخدم لتكرار تنفيذ الأوامر.' },
-      { id: 11, keys: ['push', 'pop'], answer: 'push تضيف عنصراً للنهاية و pop تحذف آخر عنصر', explain: 'push تُلحق عنصراً في آخر المصفوفة و pop تزيل آخر عنصر.' },
-      { id: 12, keys: ['length', 'slice'], answer: 'length تعطي الطول و slice تقتطع جزءاً', explain: 'length ترجع الطول و slice تستخرج جزءاً.' },
-      { id: 13, keys: ['true', 'false', 'boolean'], answer: 'قيمة منطقية إما true أو false', explain: 'Boolean يحتمل true أو false فقط.' },
-      { id: 14, keys: ['nan', 'null', 'undefined'], answer: 'undefined / null / NaN', explain: 'فروق القيم الخاصة في JavaScript.' },
-      { id: 15, keys: ['===', '!=='], answer: 'مقارنة صارمة تتحقق من القيمة والنوع معاً', explain: '=== تتحقق من القيمة ونوع البيانات معاً.' },
-      { id: 16, keys: ['&&', '||'], answer: '&& تعني (و) و || تعني (أو)', explain: 'معاملات الربط المنطقي.' },
-      { id: 17, keys: ['++', '--'], answer: '++ تزيد بمقدار 1 و -- تنقص بمقدار 1', explain: 'تعدل القيمة الرقمية بمقدار واحد.' },
-      { id: 18, keys: ['math.floor', 'math.round'], answer: 'Math.floor تقرب للأسفل و Math.round تقرب للأقرب', explain: 'تقريب الأرقام في Math.' },
-      { id: 19, keys: ['parseint', 'number'], answer: 'تحويل النص الرقمي إلى رقم', explain: 'تحويل السلاسل النصية الرقمية إلى رقم.' },
-      { id: 20, keys: ['split', 'join'], answer: 'split تحول النص إلى مصفوفة و join تدمج المصفوفة في نص', explain: 'تقسيم النص إلى مصفوفة ودمج المصفوفة في نص.' }
-    ];
+    (function () {
+      var THEMES = [
+        { name: '1. النيون الكوني', bg: '#09090f', panel: '#13131f', panel2: '#1a1a29', border: '#27273a', grad: 'linear-gradient(135deg,#22d3ee,#818cf8,#c084fc)' },
+        { name: '2. ليالي طوكيو', bg: '#0b0c16', panel: '#151726', panel2: '#1d2033', border: '#2a2e47', grad: 'linear-gradient(135deg,#f43f5e,#ec4899,#8b5cf6)' },
+        { name: '3. أعماق المحيط', bg: '#07131a', panel: '#0e222e', panel2: '#143040', border: '#1e4459', grad: 'linear-gradient(135deg,#06b6d4,#38bdf8,#2dd4bf)' },
+        { name: '4. غابة الزمرد', bg: '#07140e', panel: '#0f2419', panel2: '#163324', border: '#204934', grad: 'linear-gradient(135deg,#10b981,#34d399,#a3e635)' },
+        { name: '5. غروب السايبربانك', bg: '#120914', panel: '#211024', panel2: '#2e1633', border: '#422047', grad: 'linear-gradient(135deg,#fb7185,#f59e0b,#e879f9)' },
+        { name: '6. سماء الشفق', bg: '#0d0b1e', panel: '#181433', panel2: '#221c47', border: '#312863', grad: 'linear-gradient(135deg,#60a5fa,#a78bfa,#f472b6)' },
+        { name: '7. الذهب الملكي', bg: '#0e0c08', panel: '#1b1710', panel2: '#292218', border: '#3d3324', grad: 'linear-gradient(135deg,#f59e0b,#fbbf24,#fde68a)' },
+        { name: '8. النعناع الداكن', bg: '#081412', panel: '#102420', panel2: '#17332e', border: '#224a43', grad: 'linear-gradient(135deg,#2dd4bf,#5eead4,#99f6e4)' },
+        { name: '9. أرجواني منتصف الليل', bg: '#0c0717', panel: '#170e29', panel2: '#22143d', border: '#321e59', grad: 'linear-gradient(135deg,#a855f7,#c084fc,#818cf8)' },
+        { name: '10. الجمر الدافئ', bg: '#140b08', panel: '#24140f', panel2: '#331c15', border: '#4a291f', grad: 'linear-gradient(135deg,#f97316,#fb923c,#facc15)' },
+        { name: '11. أزرق القطب الشمالي', bg: '#08111e', panel: '#101f36', panel2: '#172c4d', border: '#22406e', grad: 'linear-gradient(135deg,#38bdf8,#818cf8,#bae6fd)' },
+        { name: '12. توت الليل', bg: '#140812', panel: '#240f20', panel2: '#33152e', border: '#4a1e43', grad: 'linear-gradient(135deg,#ec4899,#f472b6,#c084fc)' },
+        { name: '13. الماتشا الهادئ', bg: '#0b120c', panel: '#152117', panel2: '#1e3021', border: '#2b4530', grad: 'linear-gradient(135deg,#84cc16,#4ade80,#bbf7d0)' },
+        { name: '14. الفولاذ الأزرق', bg: '#0b0f17', panel: '#131b29', panel2: '#1b263b', border: '#273754', grad: 'linear-gradient(135deg,#3b82f6,#06b6d4,#93c5fd)' },
+        { name: '15. كستنائي رايق', bg: '#140c0a', panel: '#241512', panel2: '#331e19', border: '#4a2b24', grad: 'linear-gradient(135deg,#e11d48,#f97316,#fda4af)' },
+        { name: '16. سحابة اللافندر', bg: '#0e0c18', panel: '#19162b', panel2: '#241f3d', border: '#342d59', grad: 'linear-gradient(135deg,#c4b5fd,#a78bfa,#f0abfc)' },
+        { name: '17. الزيتوني العميق', bg: '#0d110a', panel: '#181f12', panel2: '#222c19', border: '#324024', grad: 'linear-gradient(135deg,#a3e635,#eab308,#bef264)' },
+        { name: '18. الشفق القطبي', bg: '#071217', panel: '#0e2129', panel2: '#15303b', border: '#1f4554', grad: 'linear-gradient(135deg,#34d399,#22d3ee,#818cf8)' },
+        { name: '19. وردي غروب الشمس', bg: '#150a10', panel: '#26121d', panel2: '#361929', border: '#4d243b', grad: 'linear-gradient(135deg,#f472b6,#fb7185,#fdba74)' },
+        { name: '20. نيلي عميق', bg: '#070919', panel: '#0f132e', panel2: '#161c42', border: '#212961', grad: 'linear-gradient(135deg,#6366f1,#3b82f6,#22d3ee)' },
+        { name: '21. الكراميل المحروق', bg: '#120d08', panel: '#21180f', panel2: '#302316', border: '#453220', grad: 'linear-gradient(135deg,#d97706,#f59e0b,#fcd34d)' },
+        { name: '22. أكوا الصباح', bg: '#081518', panel: '#0f252b', panel2: '#16353d', border: '#204c57', grad: 'linear-gradient(135deg,#22d3ee,#67e8f9,#a5f3fc)' },
+        { name: '23. البرقوق الداكن', bg: '#110814', panel: '#1f0f24', panel2: '#2c1533', border: '#401e4a', grad: 'linear-gradient(135deg,#d946ef,#a855f7,#f472b6)' },
+        { name: '24. الأزرق الملكي الداكن', bg: '#070d1c', panel: '#0e1933', panel2: '#152447', border: '#1f3566', grad: 'linear-gradient(135deg,#2563eb,#60a5fa,#38bdf8)' },
+        { name: '25. الليمون والظل', bg: '#101208', panel: '#1c200e', panel2: '#282e14', border: '#3a421d', grad: 'linear-gradient(135deg,#eab308,#a3e635,#fde047)' },
+        { name: '26. المرجان الليلي', bg: '#150a0c', panel: '#261215', panel2: '#36191e', border: '#4d242b', grad: 'linear-gradient(135deg,#fb7185,#f43f5e,#fb923c)' },
+        { name: '27. الرمادي الجرافيتي', bg: '#0d0e11', panel: '#17191f', panel2: '#21242d', border: '#303440', grad: 'linear-gradient(135deg,#94a3b8,#cbd5e1,#60a5fa)' },
+        { name: '28. اليشم الأخضر', bg: '#071411', panel: '#0d241f', panel2: '#13332c', border: '#1c4a40', grad: 'linear-gradient(135deg,#14b8a6,#10b981,#6ee7b7)' },
+        { name: '29. البنفسجي الضبابي', bg: '#0e0b16', panel: '#191426', panel2: '#231c36', border: '#33284f', grad: 'linear-gradient(135deg,#8b5cf6,#ec4899,#38bdf8)' },
+        { name: '30. العنبر الدافئ', bg: '#140e07', panel: '#24190c', panel2: '#332311', border: '#4a3319', grad: 'linear-gradient(135deg,#f59e0b,#ea580c,#fde047)' },
+        { name: '31. أزرق بحر إيجة', bg: '#08121a', panel: '#0f202e', panel2: '#162e42', border: '#20425e', grad: 'linear-gradient(135deg,#0ea5e9,#2dd4bf,#7dd3fc)' },
+        { name: '32. التوت البري الداكن', bg: '#120711', panel: '#210d1f', panel2: '#30132d', border: '#451c41', grad: 'linear-gradient(135deg,#e879f9,#f43f5e,#a855f7)' },
+        { name: '33. الأخضر الصنوبري', bg: '#08120c', panel: '#0f2116', panel2: '#163020', border: '#20452e', grad: 'linear-gradient(135deg,#22c55e,#14b8a6,#86efac)' },
+        { name: '34. الشفق الذهبي', bg: '#140b0e', panel: '#241319', panel2: '#331b23', border: '#4a2733', grad: 'linear-gradient(135deg,#f43f5e,#f59e0b,#fbbf24)' },
+        { name: '35. الفحم والأزرق البارد', bg: '#0a0d12', panel: '#121720', panel2: '#1a212e', border: '#263042', grad: 'linear-gradient(135deg,#38bdf8,#a78bfa,#34d399)' }
+      ];
 
-    setTimeout(() => {
-      const sp = document.getElementById('splash');
-      sp.style.opacity = '0';
-      setTimeout(() => sp.remove(), 350);
-    }, 900);
-
-    const homeView = document.getElementById('home-view');
-    const browserView = document.getElementById('browser-view');
-    const frame = document.getElementById('frame');
-    const addrInput = document.getElementById('addr-input');
-    const heroSearch = document.getElementById('hero-search');
-    const tabTitle = document.getElementById('tab-title');
-
-    function normalizeUrl(raw) {
-      const v = (raw || '').trim();
-      if (!v) return '';
-      if (/^https?:\/\//i.test(v)) return v;
-      if (v.includes('.') || v.startsWith('localhost')) return 'https://' + v.replace(/^https?:\/\//i, '');
-      return 'https://www.google.com/search?q=' + encodeURIComponent(v);
-    }
-
-    function openTarget(raw) {
-      const url = normalizeUrl(raw);
-      if (!url) return;
-      addrInput.value = url;
-      homeView.style.display = 'none';
-      browserView.style.display = 'block';
-      tabTitle.textContent = url.replace(/^https?:\/\//i, '').slice(0, 18);
-      frame.src = url;
-    }
-
-    function goHome() {
-      browserView.style.display = 'none';
-      homeView.style.display = 'block';
-      tabTitle.textContent = 'تبويب جديد';
-    }
-
-    document.getElementById('go-btn').onclick = () => openTarget(addrInput.value);
-    addrInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') openTarget(addrInput.value); });
-    heroSearch.addEventListener('keydown', (e) => { if (e.key === 'Enter') openTarget(heroSearch.value); });
-    document.querySelectorAll('.quick-item').forEach((btn) => {
-      btn.onclick = () => openTarget(btn.dataset.url);
-    });
-    document.getElementById('home-btn').onclick = goHome;
-    document.getElementById('new-tab-btn').onclick = goHome;
-    document.getElementById('reload-btn').onclick = () => { if (browserView.style.display !== 'none') frame.src = frame.src; };
-    document.getElementById('back-btn').onclick = () => {
-      try { frame.contentWindow.history.back(); } catch (e) { goHome(); }
-    };
-
-    function showToast(title, body) {
-      const old = document.getElementById('tofas-toast');
-      if (old) old.remove();
-      const t = document.createElement('div');
-      t.id = 'tofas-toast';
-      t.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong style="color:#60a5fa;">${title}</strong><button id="t-close" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;">✕</button></div><div>${body}</div>`;
-      document.body.appendChild(t);
-      document.getElementById('t-close').onclick = () => t.remove();
-    }
-
-    function norm(s) {
-      return (s || '').toLowerCase().replace(/\s+/g, ' ').trim();
-    }
-
-    function getText() {
-      let txt = document.body.innerText || '';
-      try {
-        if (frame.contentDocument && frame.contentDocument.body) {
-          txt += ' ' + (frame.contentDocument.body.innerText || '');
-        }
-      } catch (e) {}
-      return norm(txt);
-    }
-
-    document.getElementById('tofas-blue-btn').onclick = () => {
-      const pageText = getText();
-      let best = null, bestScore = 0;
-      for (const q of QUESTIONS_DB) {
-        let score = 0;
-        for (const k of q.keys) {
-          if (pageText.includes(norm(k))) score++;
-        }
-        if (score > bestScore) { bestScore = score; best = q; }
+      var select = document.getElementById('theme-select');
+      for (var i = 0; i < THEMES.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = THEMES[i].name;
+        select.appendChild(opt);
       }
-      if (best && bestScore > 0) {
-        showToast(`سؤال #${best.id} — ${best.answer}`, best.explain);
-      } else {
-        showToast('لم يتم العثور على مطابقة', 'افتح صفحة السؤال أو أضف كلماته المفتاحية إلى QUESTIONS_DB.');
+
+      function applyTheme(idx) {
+        var t = THEMES[idx] || THEMES[0];
+        var r = document.documentElement;
+        r.style.setProperty('--bg', t.bg);
+        r.style.setProperty('--panel', t.panel);
+        r.style.setProperty('--panel-2', t.panel2);
+        r.style.setProperty('--border', t.border);
+        r.style.setProperty('--grad', t.grad);
+        try { localStorage.setItem('tofas_portal_theme', String(idx)); } catch (e) {}
       }
-    };
+
+      var saved = 0;
+      try { saved = parseInt(localStorage.getItem('tofas_portal_theme') || '0', 10) || 0; } catch (e) {}
+      if (saved < 0 || saved >= THEMES.length) saved = 0;
+      select.value = String(saved);
+      applyTheme(saved);
+
+      select.onchange = function () { applyTheme(parseInt(select.value, 10) || 0); };
+      document.getElementById('rand-theme-btn').onclick = function () {
+        var n = Math.floor(Math.random() * THEMES.length);
+        select.value = String(n);
+        applyTheme(n);
+      };
+
+      var urlInput = document.getElementById('url-input');
+      var portalView = document.getElementById('portal-view');
+      var frameBox = document.getElementById('frame-box');
+      var siteFrame = document.getElementById('site-frame');
+      var viewPortalBtn = document.getElementById('view-portal-btn');
+      var viewFrameBtn = document.getElementById('view-frame-btn');
+
+      function normalizeUrl(raw) {
+        var v = (raw || '').trim();
+        if (!v) return 'https://egy.learning.programming-sc.com';
+        if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+        return v;
+      }
+
+      function showPortal() {
+        portalView.style.display = 'block';
+        frameBox.style.display = 'none';
+        viewPortalBtn.classList.add('active');
+        viewFrameBtn.classList.remove('active');
+      }
+
+      function showFrame() {
+        var target = normalizeUrl(urlInput.value);
+        urlInput.value = target;
+        portalView.style.display = 'none';
+        frameBox.style.display = 'block';
+        viewFrameBtn.classList.add('active');
+        viewPortalBtn.classList.remove('active');
+        siteFrame.src = target;
+      }
+
+      viewPortalBtn.onclick = showPortal;
+      viewFrameBtn.onclick = showFrame;
+      document.getElementById('back-portal-btn').onclick = showPortal;
+
+      document.getElementById('open-direct-btn').onclick = function () {
+        var target = normalizeUrl(urlInput.value);
+        urlInput.value = target;
+        window.open(target, '_blank', 'noopener,noreferrer');
+      };
+
+      urlInput.onkeydown = function (e) {
+        if (e.key === 'Enter') showFrame();
+      };
+
+      document.getElementById('toggle-pass-btn').onclick = function () {
+        var p = document.getElementById('password-input');
+        p.type = (p.type === 'password') ? 'text' : 'password';
+      };
+
+      document.getElementById('login-form').onsubmit = function (e) {
+        e.preventDefault();
+        var u = document.getElementById('username-input').value.trim();
+        var p = document.getElementById('password-input').value.trim();
+        var st = document.getElementById('login-status');
+        if (!u || !p) {
+          st.textContent = 'اكتب Username و Password الأول.';
+          return;
+        }
+        try {
+          localStorage.setItem('tofas_saved_user', u);
+        } catch (err) {}
+        st.textContent = 'تم حفظ البيانات محلياً وجارٍ فتح بوابة الاختبار...';
+        setTimeout(function () {
+          window.open(normalizeUrl(urlInput.value), '_blank', 'noopener,noreferrer');
+        }, 500);
+      };
+
+      document.getElementById('subscribe-btn').onclick = function () {
+        document.getElementById('login-status').textContent = 'للاشتراك أو التواصل: Abdelrahman (01557391031)';
+      };
+
+      document.getElementById('copy-phone-btn').onclick = function () {
+        var btn = this;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText('01557391031').catch(function () {});
+        }
+        btn.textContent = 'تم النسخ';
+        setTimeout(function () { btn.textContent = 'نسخ الرقم'; }, 1500);
+      };
+    })();
   </script>
 </body>
 </html>
