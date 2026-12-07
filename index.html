@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بروكسي — الإنترنت بلا حدود</title>
+  <title>TOFAS — بوابة منصة التعلم</title>
   <style>
     * { box-sizing: border-box; }
     :root {
@@ -97,14 +97,14 @@
     #home-view {
       width: 100%;
       max-width: 540px;
-      margin: 18px auto 40px;
+      margin: 14px auto 40px;
       padding: 0 16px;
       text-align: center;
     }
     .hero-ring {
-      width: 82px;
-      height: 82px;
-      margin: 10px auto 14px;
+      width: 78px;
+      height: 78px;
+      margin: 8px auto 12px;
       border-radius: 50%;
       padding: 4px;
       background: var(--grad);
@@ -122,49 +122,18 @@
       justify-content: center;
     }
     .hero-circle {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: var(--grad);
     }
     .sub-tag { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .hero-title { font-size: 28px; font-weight: 800; margin: 0 0 10px; }
-    .hero-desc { font-size: 13px; color: var(--muted); line-height: 1.7; margin: 0 auto 22px; max-width: 390px; }
-    .search-card {
-      display: flex;
-      align-items: center;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 8px;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .search-icon-box {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--grad);
-      color: #09090f;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 18px;
-      flex-shrink: 0;
-    }
-    .search-card input {
-      flex: 1;
-      min-width: 0;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
+    .hero-title { font-size: 26px; font-weight: 800; margin: 0 0 8px; }
+    .hero-desc { font-size: 13px; color: var(--muted); line-height: 1.65; margin: 0 auto 18px; max-width: 390px; }
+
     .quick-wrap {
       text-align: right;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .quick-title {
       font-size: 12px;
@@ -197,12 +166,77 @@
       font-size: 18px;
       font-weight: 900;
     }
+
+    .login-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      text-align: left;
+      direction: ltr;
+    }
+    .login-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .login-word {
+      font-size: 26px;
+      font-weight: 900;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .login-sub { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .login-title { font-size: 19px; font-weight: 800; margin: 0 0 4px; color: var(--text); }
+    .login-desc { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+    .field-group { margin-bottom: 12px; }
+    .field-label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+    .field-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap .field-input { padding-right: 38px; }
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .login-btn {
+      width: 100%;
+      background: var(--grad);
+      color: #09090f;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
     .alert-inline {
       font-size: 12px;
       color: #fca5a5;
       min-height: 18px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      text-align: center;
     }
+
     .theme-box, .profile-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -281,13 +315,7 @@
     <div class="hero-ring"><div class="hero-inner"><div class="hero-circle"></div></div></div>
     <div class="sub-tag">نأخذك إلى الإنترنت المفتوح</div>
     <h1 class="hero-title">الإنترنت بلا حدود.</h1>
-    <p class="hero-desc">تصفح سريع وآمن مع تبويبات حقيقية ومخصص لمنصة التعلم فقط.</p>
-
-    <div class="search-card">
-      <div class="search-icon-box">&#8981;</div>
-      <input id="hero-search" type="text" placeholder="الصق رابط المنصة أو اذهب إليها..." />
-      <button id="hero-go" class="go-btn" type="button">دخول</button>
-    </div>
+    <p class="hero-desc">تصفح سريع وآمن ومخصص لمنصة التعلم فقط.</p>
 
     <div id="guard-msg" class="alert-inline"></div>
 
@@ -298,6 +326,30 @@
         <span>منصة التعلم</span>
       </button>
     </div>
+
+    <form class="login-card" id="quick-login-form">
+      <div class="login-brand">
+        <span class="login-word">TOFAS</span>
+        <span class="login-sub">Mock Exam</span>
+      </div>
+      <h2 class="login-title">Login to your account</h2>
+      <p class="login-desc">Enter your credentials to access your account</p>
+
+      <div class="field-group">
+        <label class="field-label" for="username-input">Username</label>
+        <input class="field-input" id="username-input" type="text" placeholder="Username" autocomplete="username" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="password-input">Password</label>
+        <div class="pass-wrap">
+          <input class="field-input" id="password-input" type="password" placeholder="Password" autocomplete="current-password" />
+          <button class="eye-btn" id="toggle-pass-btn" type="button" title="إظهار/إخفاء">👁</button>
+        </div>
+      </div>
+
+      <button class="login-btn" type="submit">Login</button>
+    </form>
 
     <div class="theme-box">
       <label for="theme-select" style="font-size:12px;color:var(--muted);">ميكس الألوان (35 ثيم):</label>
@@ -377,11 +429,11 @@
         r.style.setProperty('--panel-2', t.panel2);
         r.style.setProperty('--border', t.border);
         r.style.setProperty('--grad', t.grad);
-        try { localStorage.setItem('tofas_theme_idx', String(idx)); } catch (e) {}
+        try { localStorage.setItem('tofas_gh_theme', String(idx)); } catch (e) {}
       }
 
       var saved = 0;
-      try { saved = parseInt(localStorage.getItem('tofas_theme_idx') || '0', 10) || 0; } catch (e) {}
+      try { saved = parseInt(localStorage.getItem('tofas_gh_theme') || '0', 10) || 0; } catch (e) {}
       if (saved < 0 || saved >= THEMES.length) saved = 0;
       select.value = String(saved);
       applyTheme(saved);
@@ -394,7 +446,6 @@
       };
 
       var addrInput = document.getElementById('addr-input');
-      var heroSearch = document.getElementById('hero-search');
       var guardMsg = document.getElementById('guard-msg');
 
       function resolvePlatformUrl(raw) {
@@ -423,10 +474,26 @@
       }
 
       document.getElementById('go-btn').onclick = function () { goPlatform(addrInput.value); };
-      document.getElementById('hero-go').onclick = function () { goPlatform(heroSearch.value); };
       document.getElementById('platform-quick-btn').onclick = function () { goPlatform(PLATFORM_BASE + '/'); };
       addrInput.onkeydown = function (e) { if (e.key === 'Enter') goPlatform(addrInput.value); };
-      heroSearch.onkeydown = function (e) { if (e.key === 'Enter') goPlatform(heroSearch.value); };
+
+      document.getElementById('toggle-pass-btn').onclick = function () {
+        var p = document.getElementById('password-input');
+        p.type = (p.type === 'password') ? 'text' : 'password';
+      };
+
+      document.getElementById('quick-login-form').onsubmit = function (e) {
+        e.preventDefault();
+        var u = document.getElementById('username-input').value.trim();
+        var p = document.getElementById('password-input').value.trim();
+        if (!u || !p) {
+          guardMsg.textContent = 'اكتب Username و Password الأول.';
+          return;
+        }
+        try { localStorage.setItem('tofas_gh_user', u); } catch (err) {}
+        guardMsg.textContent = '';
+        window.open(PLATFORM_BASE + '/', '_blank', 'noopener,noreferrer');
+      };
 
       document.getElementById('home-btn').onclick = function () { guardMsg.textContent = ''; window.scrollTo({ top: 0, behavior: 'smooth' }); };
       document.getElementById('new-tab-btn').onclick = function () { window.open(window.location.href, '_blank', 'noopener,noreferrer'); };
